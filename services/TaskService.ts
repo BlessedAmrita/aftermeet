@@ -52,8 +52,8 @@ export async function fetchUserTasks(): Promise<Task[]> {
 
       // FIXME: Use optional chaining and cast to unknown first to satisfy TypeScript.
       return {
-        id: doc.id,
         ...(data as Task),
+        id: doc.id,
         groups: { name: `Group-${data.groupId?.substring(0, 4)}` },
         profiles: { name: `User-${data.ownerId?.substring(0, 4)}` },
       } as unknown as Task;

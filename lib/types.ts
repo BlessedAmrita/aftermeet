@@ -35,6 +35,14 @@ export interface Task {
   groupId: string;
   originalTask: string;
   ownerId: string; // AI-assigned User.uid
+  groups?: {
+    name?: string;
+  };
+  profiles?: {
+    name?: string;
+    uid?: string;
+    role?: string;
+  } | null;
 
   // AI-Generated Outputs
   priority: "High" | "Medium" | "Low";

@@ -30,7 +30,11 @@ export default function TaskDetailModal({
 
     if (success) {
       // Update local state optimistically
-      setSelectedTask({ ...selectedTask, status: newStatus });
+      setSelectedTask({
+        ...selectedTask,
+        status: newStatus as "To Do" | "Drafting" | "In Progress" | "Complete",
+      });
+
       onUpdate(); // Trigger a full list reload
     }
   };
