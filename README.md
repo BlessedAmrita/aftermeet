@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AfterMeet 🎯
 
-## Getting Started
+**Transforming Meetings into Momentum. Built with Next.js, Firebase, and Tailwind CSS.**
 
-First, run the development server:
+AfterMeet is an AI-powered tool that solves post-meeting paralysis by instantly converting unstructured notes into structured, actionable tasks, complete with subtasks, ownership assignment, and initial drafts.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## ✨ Core Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **AI Auto-Generation:** Creates subtasks, assigns owners, and generates starter drafts from raw meeting notes.
+- **Groups & Rooms:** Collaborative spaces for team-based project organization.
+- **Dark Mode First:** Sleek, modern design using Tailwind CSS with vibrant gradients and a Soft UI aesthetic.
+- **Full-Stack:** Next.js (App Router) frontend with Firebase (Firestore, Auth) backend.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🚀 Quick Start
 
-## Learn More
+### Prerequisites
 
-To learn more about Next.js, take a look at the following resources:
+- Node.js (v18+)
+- npm
+- A **Firebase Project** with Firestore and Authentication enabled.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1.  **Clone & Install:**
 
-## Deploy on Vercel
+    ```bash
+    git clone [https://github.com/blessedamrita/aftermeet-app.git](https://github.com/blessedamrita/aftermeet-app.git)
+    cd aftermeet-app
+    npm install
+    ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2.  **Environment Variables:**
+    Create a file named **`.env.local`** and add your Firebase configuration details:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+    ```env
+    # .env.local
+    NEXT_PUBLIC_FIREBASE_API_KEY="..."
+    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="..."
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID="..."
+    # ... and any other required Firebase keys
+    ```
+
+3.  **Run Dev Server:**
+    ```bash
+    npm run dev
+    ```
+
+---
+
+## 📁 Key Folders
+
+| Folder                | Description                                                          |
+| :-------------------- | :------------------------------------------------------------------- |
+| `app/`                | Next.js App Router for routing and page structure.                   |
+| `components/`         | Reusable UI components (buttons, cards, navigation).                 |
+| `lib/`                | Utility functions, Firebase configuration, and **TypeScript types**. |
+| `firebase/functions/` | Code for Firebase Cloud Functions (where the AI logic resides).      |
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Please check the issues tab or submit a Pull Request.
