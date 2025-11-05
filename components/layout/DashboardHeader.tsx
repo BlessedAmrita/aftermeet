@@ -3,7 +3,9 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { LogOut } from "lucide-react";
+import { LogOut, LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/firebase/firebase";
 import { useAuth } from "@/firebase/AuthProvider";
@@ -12,16 +14,32 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { logout } from "@/firebase/auth";
 
-export default function DashboardHeader() {
+interface NavItem {
+  name: string;
+  path: string;
+  icon: LucideIcon;
+}
+
+export default function DashboardHeader({
+  className,
+  navItems,
+}: {
+  className?: string;
+  navItems: NavItem[];
+}) {
   const router = useRouter();
   const { user, loading } = useAuth();
   const [userName, setUserName] = useState("Guest");
   const [userInitials, setUserInitials] = useState("G");
 
+ 
+  const pathname = usePathname();
+  const isActive = (path: string) => pathname === path;
+
   const isAuthenticated = !!user;
 
-  // ✅ Handle logout correctly inside the component
   const handleLogout = useCallback(async () => {
+    
     try {
       await logout();
       Cookies.remove("authToken");
@@ -34,11 +52,11 @@ export default function DashboardHeader() {
   }, [router]);
 
   useEffect(() => {
+   
     const loadUser = async () => {
       if (!user) return;
 
       try {
-        // ✅ Fetch user profile from Firestore
         const docRef = doc(db, "Users", user.uid);
         const docSnap = await getDoc(docRef);
 
@@ -47,7 +65,6 @@ export default function DashboardHeader() {
         if (docSnap.exists() && docSnap.data()?.name) {
           name = docSnap.data()?.name as string;
         } else {
-          // ✅ fallback to email or displayName
           name = user.displayName || user.email?.split("@")[0] || "User";
         }
 
@@ -68,7 +85,7 @@ export default function DashboardHeader() {
   }, [user, isAuthenticated, loading]);
 
   return (
-    <header className="glass-card border-border/50 sticky top-0 z-50 border-b backdrop-blur-md">
+    <header className={`sticky top-0 z-50 bg-white shadow-sm ${className}`}>
       <div className="container mx-auto flex items-center justify-between px-4 py-4">
         {/* User Info */}
         <div className="flex items-center gap-4">
@@ -79,17 +96,41 @@ export default function DashboardHeader() {
           </Avatar>
           <div>
             <p className="text-muted-foreground text-sm">Welcome back</p>
-            <p className="font-semibold">{userName}</p>
+            <p className="font-semibold text-black">{userName}</p>
           </div>
         </div>
 
-        {/* Logout Button */}
+       
+        <nav className="hidden items-center gap-8 md:flex">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link key={item.name} href={item.path} passHref>
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  className={`flex items-center gap-2 ${
+                    isActive(item.path)
+                      ? "text-primary bg-accent" // Active style
+                      : "text-muted-foreground"  // Default style
+                  }`}
+                >
+                 
+                  <span>{item.name}</span>
+                </Button>
+              </Link>
+            );
+          })}
+        </nav>
+       
+
+       
         {isAuthenticated && (
           <Button
             onClick={handleLogout}
             variant="ghost"
             size="icon"
-            className="hover:bg-destructive/10 hover:text-destructive transition-all"
+            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all"
             disabled={loading}
           >
             <LogOut className="h-5 w-5" />

@@ -14,9 +14,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Users } from "lucide-react";
 import { toast } from "sonner";
-import { fetchUserGroups, createNewGroup, joinGroupByCode } from "@/services/GroupService"; // Import Service
-import GroupCard from "@/components/groups/GroupCard"; // Import modular Card
-import { Group } from "@/lib/types"; // Ensure Group type is imported
+import {
+  fetchUserGroups,
+  createNewGroup,
+  joinGroupByCode,
+} from "@/services/GroupService";
+import GroupCard from "@/components/groups/GroupCard";
+import { Group } from "@/lib/types";
 
 export default function GroupsPage() {
   const [groups, setGroups] = useState<Group[]>([]);
@@ -48,7 +52,6 @@ export default function GroupsPage() {
     if (newGroup) {
       setShowCreateModal(false);
       setNewGroupName("");
-      // Optimistically update the list
       setGroups((prev) => [...prev, newGroup]);
     }
   };
@@ -64,7 +67,6 @@ export default function GroupsPage() {
     if (joinedGroup) {
       setShowJoinModal(false);
       setJoinCode("");
-      // Update only if the group wasn't already in the list
       setGroups((prev) => {
         if (prev.some((g) => g.id === joinedGroup.id)) return prev;
         return [...prev, joinedGroup];
@@ -72,6 +74,7 @@ export default function GroupsPage() {
     }
   };
 
+  // 4. THIS IS THE LOADER YOU WERE MISSING
   if (loading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
@@ -83,7 +86,12 @@ export default function GroupsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Groups</h1>
+        {/* Gradient Text */}
+        <h1 className="text-4xl font-bold">
+          <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+            Groups
+          </span>
+        </h1>
         <div className="flex gap-2">
           {/* Join Group Dialog */}
           <Dialog open={showJoinModal} onOpenChange={setShowJoinModal}>
@@ -105,7 +113,11 @@ export default function GroupsPage() {
                     className="mt-1"
                   />
                 </div>
-                <Button onClick={handleJoinGroup} className="w-full">
+                {/* Gradient Button */}
+                <Button
+                  onClick={handleJoinGroup}
+                  className="w-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
+                >
                   Join Group
                 </Button>
               </div>
@@ -115,7 +127,8 @@ export default function GroupsPage() {
           {/* Create Group Dialog */}
           <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
             <DialogTrigger asChild>
-              <Button className="gradient-purple-pink hover:opacity-90">
+              {/* Gradient Button */}
+              <Button className="rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90">
                 <Plus className="mr-2 h-4 w-4" />
                 Create Group
               </Button>
@@ -135,7 +148,11 @@ export default function GroupsPage() {
                     className="mt-1"
                   />
                 </div>
-                <Button onClick={handleCreateGroup} className="w-full">
+                {/* Gradient Button */}
+                <Button
+                  onClick={handleCreateGroup}
+                  className="w-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
+                >
                   Create Group
                 </Button>
               </div>
@@ -146,10 +163,12 @@ export default function GroupsPage() {
 
       {/* Group List Rendering */}
       {groups.length === 0 ? (
-        <Card className="glass-card">
-          <CardContent className="py-16 text-center">
+        // Glassmorphism Card
+        <Card className="bg-white/60 backdrop-blur-md shadow-lg border-0">
+          {/* Transparency Fix */}
+          <CardContent className="bg-transparent py-16 text-center">
             <Users className="text-muted-foreground mx-auto mb-4 h-16 w-16 opacity-50" />
-            <h3 className="mb-2 text-xl font-semibold">No groups yet</h3>
+            <h3 className="mb-2 text-xl font-bold">No groups yet</h3>
             <p className="text-muted-foreground mb-6">
               Create a group or join one with an invite code
             </p>
@@ -157,7 +176,11 @@ export default function GroupsPage() {
               <Button onClick={() => setShowJoinModal(true)} variant="outline">
                 Join Group
               </Button>
-              <Button onClick={() => setShowCreateModal(true)} className="gradient-purple-pink">
+              {/* Gradient Button */}
+              <Button
+                onClick={() => setShowCreateModal(true)}
+                className="rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
+              >
                 Create Group
               </Button>
             </div>
@@ -166,7 +189,12 @@ export default function GroupsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
-            <GroupCard key={group.id} group={group} copiedId={copiedId} setCopiedId={setCopiedId} />
+            <GroupCard
+              key={group.id}
+              group={group}
+              copiedId={copiedId}
+              setCopiedId={setCopiedId}
+            />
           ))}
         </div>
       )}

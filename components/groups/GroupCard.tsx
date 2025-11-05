@@ -18,7 +18,7 @@ export default function GroupCard({ group, copiedId, setCopiedId }: GroupCardPro
   const router = useRouter();
 
   const handleCopyInviteCode = (code: string, groupId: string) => {
-    // Use document.execCommand('copy') as a fallback if clipboard.writeText fails
+    
     const textArea = document.createElement("textarea");
     textArea.value = code;
     document.body.appendChild(textArea);
@@ -39,7 +39,7 @@ export default function GroupCard({ group, copiedId, setCopiedId }: GroupCardPro
     >
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          {/* Use color gradients for visual distinction */}
+       
           <div className="gradient-blue-cyan h-3 w-3 rounded-full" />
           {group.name}
         </CardTitle>
