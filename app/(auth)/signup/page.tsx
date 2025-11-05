@@ -8,13 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ArrowRight } from "lucide-react";
+import Navbar from "@/components/navbar";
 
 export default function SignupPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState("Developer");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -40,22 +41,35 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="from-background via-background to-secondary/20 relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br p-4">
-      <div className="bg-gradient-purple animate-float absolute top-20 left-10 h-72 w-72 rounded-full opacity-20 blur-3xl" />
-      <div
-        className="bg-gradient-blue animate-float absolute right-10 bottom-20 h-96 w-96 rounded-full opacity-20 blur-3xl"
-        style={{ animationDelay: "1s" }}
-      />
-      <div className="relative z-10 w-full max-w-md">
-        <div className="bg-card/80 shadow-elevated border-border/50 space-y-6 rounded-3xl border p-8 backdrop-blur-xl">
-          <div className="space-y-2 text-center">
-            <h1 className="from-primary via-accent to-primary bg-gradient-to-r bg-clip-text text-3xl font-bold text-transparent">
-              The Meeting After-Pill
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-secondary/20 p-6 text-black">
+      {/* Navbar */}
+      <Navbar className="absolute top-0 left-0 w-full z-20 bg-transparent" />
+
+      {/* Checkered Grid Background */}
+      <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[linear-gradient(to_right,rgba(0,0,0,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.1)_1px,transparent_1px)] bg-[size:6rem_4rem]" />
+
+      {/* Animated gradient blobs */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div
+          className="gradient-blue-cyan animate-float absolute top-1/3 left-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-3xl"
+          style={{ animationDelay: "1s" }}
+        />
+        <div
+          className="gradient-purple-pink animate-float absolute bottom-1/4 right-1/3 h-[300px] w-[300px] -translate-x-1/2 translate-y-1/2 rounded-full opacity-20 blur-3xl"
+        />
+      </div>
+
+      {/* Signup Form Container */}
+      <div className="relative z-10 w-full max-w-md space-y-6">
+        <div className="bg-purple-300 rounded-3xl p-8 shadow-lg border-2 border-black">
+          <div className="space-y-4 text-center">
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-825 bg-clip-text">
+              Welcome!
             </h1>
-            <p className="text-muted-foreground">Create your account</p>
+            <p className="text-muted-foreground">Create your afterpill account</p>
           </div>
 
-          <form onSubmit={handleSignup} className="space-y-4">
+          <form onSubmit={handleSignup} className="space-y-4 mt-4">
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input
@@ -113,26 +127,26 @@ export default function SignupPage() {
             </div>
 
             <Button
-              type="submit"
-              disabled={loading}
-              onClick={handleSignup}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground group w-full"
-            >
-              {loading ? (
-                "Loading..."
-              ) : (
-                <span className="flex items-center justify-center gap-2">
-                  Create Account
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </span>
-              )}
-            </Button>
+  type="submit"
+  disabled={loading}
+className="mx-auto flex items-center justify-center gap-2 px-6 py-2 text-sm font-medium text-white bg-purple-600 border-2 border-black rounded-full cursor-pointer hover:bg-purple-700 transition-colors duration-200"
+>
+  {loading ? (
+    "Loading..."
+  ) : (
+    <>
+      Create Account
+      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+    </>
+  )}
+</Button>
+
           </form>
 
-          <div className="text-center">
+          <div className="text-center mt-4">
             <button
               type="button"
-              onClick={() => router.push("/auth/login")}
+              onClick={() => router.push("/login")}
               className="text-muted-foreground hover:text-foreground text-sm transition-colors"
             >
               Already have an account? Sign in
