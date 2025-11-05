@@ -57,15 +57,20 @@ export default function TasksPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="mb-4 text-3xl font-bold">Tasks</h1>
+       
+        <h1 className="mb-4 text-4xl font-bold">
+          <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+            Tasks
+          </span>
+        </h1>
 
-        {/* Filters */}
+       
         <div className="mb-6 flex gap-3">
           <Select value={filterStatus} onValueChange={setFilterStatus}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-[180px] bg-white text-black border">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-white text-black">
               <SelectItem value="all">All Status</SelectItem>
               <SelectItem value="To Do">To Do</SelectItem>
               <SelectItem value="Drafting">Drafting</SelectItem>
@@ -75,10 +80,10 @@ export default function TasksPage() {
           </Select>
 
           <Select value={filterPriority} onValueChange={setFilterPriority}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-[180px] bg-white text-black border">
               <SelectValue placeholder="Filter by priority" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-white text-black">
               <SelectItem value="all">All Priority</SelectItem>
               <SelectItem value="High">High</SelectItem>
               <SelectItem value="Medium">Medium</SelectItem>
@@ -88,10 +93,12 @@ export default function TasksPage() {
         </div>
       </div>
 
-      {/* Task List */}
+     
       {filteredTasks.length === 0 ? (
-        <Card className="glass-card">
-          <CardContent className="text-muted-foreground py-16 text-center">
+        
+        <Card className="bg-white/60 backdrop-blur-md shadow-lg border-0">
+         
+          <CardContent className="bg-transparent text-muted-foreground py-16 text-center">
             No tasks found. Process some meeting notes to get started!
           </CardContent>
         </Card>
@@ -103,7 +110,7 @@ export default function TasksPage() {
         </div>
       )}
 
-      {/* Task Detail Modal */}
+    
       <TaskDetailModal
         selectedTask={selectedTask}
         setSelectedTask={setSelectedTask}
