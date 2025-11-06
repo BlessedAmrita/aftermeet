@@ -31,7 +31,6 @@ export default function GroupsPage() {
   const [joinCode, setJoinCode] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // 1. Load Groups (using service)
   useEffect(() => {
     const load = async () => {
       const fetchedGroups = await fetchUserGroups();
@@ -41,7 +40,6 @@ export default function GroupsPage() {
     load();
   }, []);
 
-  // 2. Handle Group Creation (using service)
   const handleCreateGroup = async () => {
     if (!newGroupName.trim()) {
       toast.error("Please enter a group name");
@@ -56,7 +54,6 @@ export default function GroupsPage() {
     }
   };
 
-  // 3. Handle Group Joining (using service)
   const handleJoinGroup = async () => {
     if (!joinCode.trim()) {
       toast.error("Please enter an invite code");
@@ -74,7 +71,6 @@ export default function GroupsPage() {
     }
   };
 
-  // 4. THIS IS THE LOADER YOU WERE MISSING
   if (loading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
@@ -86,14 +82,12 @@ export default function GroupsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        {/* Gradient Text */}
         <h1 className="text-4xl font-bold">
           <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
             Groups
           </span>
         </h1>
         <div className="flex gap-2">
-          {/* Join Group Dialog */}
           <Dialog open={showJoinModal} onOpenChange={setShowJoinModal}>
             <DialogTrigger asChild>
               <Button variant="outline">Join Group</Button>
@@ -113,7 +107,6 @@ export default function GroupsPage() {
                     className="mt-1"
                   />
                 </div>
-                {/* Gradient Button */}
                 <Button
                   onClick={handleJoinGroup}
                   className="w-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
@@ -124,10 +117,8 @@ export default function GroupsPage() {
             </DialogContent>
           </Dialog>
 
-          {/* Create Group Dialog */}
           <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
             <DialogTrigger asChild>
-              {/* Gradient Button */}
               <Button className="rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90">
                 <Plus className="mr-2 h-4 w-4" />
                 Create Group
@@ -148,7 +139,7 @@ export default function GroupsPage() {
                     className="mt-1"
                   />
                 </div>
-                {/* Gradient Button */}
+              
                 <Button
                   onClick={handleCreateGroup}
                   className="w-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
@@ -161,11 +152,11 @@ export default function GroupsPage() {
         </div>
       </div>
 
-      {/* Group List Rendering */}
+      {/* group list rendering */}
       {groups.length === 0 ? (
-        // Glassmorphism Card
+        
         <Card className="bg-white/60 backdrop-blur-md shadow-lg border-0">
-          {/* Transparency Fix */}
+          
           <CardContent className="bg-transparent py-16 text-center">
             <Users className="text-muted-foreground mx-auto mb-4 h-16 w-16 opacity-50" />
             <h3 className="mb-2 text-xl font-bold">No groups yet</h3>
@@ -176,7 +167,7 @@ export default function GroupsPage() {
               <Button onClick={() => setShowJoinModal(true)} variant="outline">
                 Join Group
               </Button>
-              {/* Gradient Button */}
+            
               <Button
                 onClick={() => setShowCreateModal(true)}
                 className="rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"

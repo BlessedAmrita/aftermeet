@@ -7,7 +7,6 @@ import { format, parseISO } from "date-fns";
 import { fetchActiveTasks } from "@/services/ScheduleService";
 import CalendarGrid from "@/components/schedule/CalendarGrid";
 
-// Re-using the simplified Task interface from the service
 interface ScheduleTask {
   id: string;
   originalTask: string;
@@ -15,7 +14,6 @@ interface ScheduleTask {
   createdAt: string;
 }
 
-// Helper map to quickly identify priority colors (reused from TaskService logic)
 const getPriorityColor = (priority: string): string => {
   switch (priority) {
     case "High":
@@ -62,10 +60,9 @@ export default function SchedulePage() {
         </p>
       </div>
 
-      {/* 1. Calendar Grid Component */}
+     
       <CalendarGrid currentDate={currentDate} setCurrentDate={setCurrentDate} tasks={tasks} />
 
-      {/* 2. Active Tasks Section */}
       <div>
         <h2 className="mb-4 text-xl font-semibold">Active Tasks</h2>
         {tasks.length === 0 ? (
