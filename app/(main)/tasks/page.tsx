@@ -21,12 +21,10 @@ export default function TasksPage() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterPriority, setFilterPriority] = useState<string>("all");
 
-  // Memoized function to load tasks
   const loadTasks = useCallback(async () => {
     setLoading(true);
     const fetchedTasks = await fetchUserTasks();
-    // Sort tasks locally after fetching (Firestore limitation workaround)
-    // Sort by priority: High, Medium, Low
+   
     fetchedTasks.sort((a, b) => {
       const priorityOrder: { [key: string]: number } = { High: 3, Medium: 2, Low: 1 };
       return priorityOrder[b.priority] - priorityOrder[a.priority];
@@ -39,7 +37,6 @@ export default function TasksPage() {
     loadTasks();
   }, [loadTasks]);
 
-  // Filter tasks based on selected criteria
   const filteredTasks = tasks.filter((task) => {
     if (filterStatus !== "all" && task.status !== filterStatus) return false;
     if (filterPriority !== "all" && task.priority !== filterPriority) return false;
@@ -114,7 +111,7 @@ export default function TasksPage() {
       <TaskDetailModal
         selectedTask={selectedTask}
         setSelectedTask={setSelectedTask}
-        onUpdate={loadTasks} // Trigger re-fetch on status change
+        onUpdate={loadTasks} 
       />
     </div>
   );
