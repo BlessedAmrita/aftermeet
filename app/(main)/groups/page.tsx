@@ -87,14 +87,18 @@ export default function GroupsPage() {
             Groups
           </span>
         </h1>
-        <div className="flex gap-2">
+        <div className="hidden gap-2 md:flex">
           <Dialog open={showJoinModal} onOpenChange={setShowJoinModal}>
             <DialogTrigger asChild>
               <Button variant="outline">Join Group</Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-l max-h-[80vh] overflow-y-auto bg-white text-black">
               <DialogHeader>
-                <DialogTitle>Join a Group</DialogTitle>
+               <DialogTitle className="text-2xl">
+                                 <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+                                   Join a Group
+                                 </span>
+                               </DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div>
@@ -124,9 +128,13 @@ export default function GroupsPage() {
                 Create Group
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-l max-h-[80vh] overflow-y-auto bg-white text-black">
               <DialogHeader>
-                <DialogTitle>Create New Group</DialogTitle>
+                <DialogTitle className="text-2xl">
+                                 <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+                                  Create New Group
+                                 </span>
+                               </DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div>

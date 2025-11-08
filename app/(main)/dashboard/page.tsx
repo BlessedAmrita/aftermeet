@@ -36,11 +36,12 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-4xl font-bold">
-        <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
-          Dashboard Overview
-        </span>
-      </h1>
+      <h1 className="text-4xl font-bold font-inter">
+  <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+    Dashboard Overview
+  </span>
+</h1>
+
 
       <Card className="p-6 shadow-lg bg-white/60 backdrop-blur-md border-0">
         <CardContent className="bg-transparent flex flex-col items-center justify-between p-0 md:flex-row">
