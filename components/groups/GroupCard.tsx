@@ -34,7 +34,7 @@ export default function GroupCard({ group, copiedId, setCopiedId }: GroupCardPro
   return (
     <Card
       key={group.id}
-      className="glass-card hover:border-primary/50 cursor-pointer transition-all"
+      className="p-2 shadow-lg bg-white/60 backdrop-blur-md border-0"
       onClick={() => router.push(`/groups/${group.id}`)}
     >
       <CardHeader>
@@ -43,7 +43,7 @@ export default function GroupCard({ group, copiedId, setCopiedId }: GroupCardPro
           <div className="gradient-blue-cyan h-3 w-3 rounded-full" />
           {group.name}
         </CardTitle>
-        <CardDescription>Click to view details</CardDescription>
+        <CardDescription className="transition-colors hover:text-gray-600">Click to view details</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-2">

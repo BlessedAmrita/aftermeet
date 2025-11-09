@@ -137,10 +137,10 @@ export default function GroupDetailsPage() {
 
           {/* Action Buttons */}
           {isMember && (
-            <div className="pt-4">
+            <div className="pt-4 flex justify-center">
               <Button
                 onClick={() => setShowMeetingModal(true)}
-                className="w-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
+                className="max-w-1/2 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
               >
                 Process New Meeting Notes
               </Button>
