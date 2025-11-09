@@ -179,12 +179,12 @@ export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingM
       setLoading(false);
     }
   };
-
+ 
   return (
     <Dialog open={isOpen} onOpenChange={() => !loading && onClose()}>
       <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto bg-white text-black border-gray-200">
         <DialogHeader>
-          <DialogTitle className="text-black">Process Meeting Notes</DialogTitle>
+          <DialogTitle className="bg-gradient-to-r font-bold text-2xl from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">Process Meeting Notes</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="space-y-2">
@@ -243,7 +243,7 @@ export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingM
             </Button>
             <Button
               type="submit"
-              className="bg-accent hover:bg-accent/80"
+              className="rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
               disabled={loading}
             >
               {loading ? "Processing..." : "Process Notes"}
