@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 // Paths that need authentication
-const protectedPaths = ["/dashboard", "/groups", "/tasks", "/schedule"];
+const protectedPaths = ["/dashboard", "/groups", "/tasks", "/schedule", "/plan"];
 
 // Publicly accessible pages
 const publicPaths = ["/login", "/signup", "/"];
