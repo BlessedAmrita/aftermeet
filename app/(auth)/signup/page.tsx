@@ -41,9 +41,9 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-secondary/20 p-6 text-black">
+    <div className="from-background via-background to-secondary/20 relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br p-6 text-black">
       {/* Navbar */}
-      <Navbar className="absolute top-0 left-0 w-full z-20 bg-transparent" />
+      <Navbar className="absolute top-0 left-0 z-20 w-full bg-transparent" />
 
       {/* Checkered Grid Background */}
       <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[linear-gradient(to_right,rgba(0,0,0,0.1)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.1)_1px,transparent_1px)] bg-[size:6rem_4rem]" />
@@ -54,22 +54,18 @@ export default function SignupPage() {
           className="gradient-blue-cyan animate-float absolute top-1/3 left-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-3xl"
           style={{ animationDelay: "1s" }}
         />
-        <div
-          className="gradient-purple-pink animate-float absolute bottom-1/4 right-1/3 h-[300px] w-[300px] -translate-x-1/2 translate-y-1/2 rounded-full opacity-20 blur-3xl"
-        />
+        <div className="gradient-purple-pink animate-float absolute right-1/3 bottom-1/4 h-[300px] w-[300px] -translate-x-1/2 translate-y-1/2 rounded-full opacity-20 blur-3xl" />
       </div>
 
       {/* Signup Form Container */}
       <div className="relative z-10 w-full max-w-md space-y-6">
-        <div className="bg-purple-300 rounded-3xl p-8 shadow-lg border-2 border-black">
+        <div className="rounded-3xl border-2 border-black bg-purple-300 p-8 shadow-lg">
           <div className="space-y-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-825 bg-clip-text">
-              Welcome!
-            </h1>
+            <h1 className="text-gray-825 bg-clip-text text-4xl font-bold md:text-5xl">Welcome!</h1>
             <p className="text-muted-foreground">Create your afterpill account</p>
           </div>
 
-          <form onSubmit={handleSignup} className="space-y-4 mt-4">
+          <form onSubmit={handleSignup} className="mt-4 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input
@@ -127,23 +123,22 @@ export default function SignupPage() {
             </div>
 
             <Button
-  type="submit"
-  disabled={loading}
-className="mx-auto flex items-center justify-center gap-2 px-6 py-2 text-sm font-medium text-white bg-purple-600 border-2 border-black rounded-full cursor-pointer hover:bg-purple-700 transition-colors duration-200"
->
-  {loading ? (
-    "Loading..."
-  ) : (
-    <>
-      Create Account
-      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-    </>
-  )}
-</Button>
-
+              type="submit"
+              disabled={loading}
+              className="mx-auto flex cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-black bg-purple-600 px-6 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-purple-700"
+            >
+              {loading ? (
+                "Loading..."
+              ) : (
+                <>
+                  Create Account
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </>
+              )}
+            </Button>
           </form>
 
-          <div className="text-center mt-4">
+          <div className="mt-4 text-center">
             <button
               type="button"
               onClick={() => router.push("/login")}

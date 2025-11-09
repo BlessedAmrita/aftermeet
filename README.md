@@ -1,6 +1,9 @@
 # AfterMeet 🎯
+
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+
 [![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#contributors-)
+
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 [](https://opensource.org/licenses/MIT)
@@ -13,35 +16,35 @@
 
 AfterMeet is an AI-powered tool that solves post-meeting paralysis by instantly converting unstructured notes into structured, actionable tasks, complete with subtasks, ownership assignment, and initial drafts.
 
------
+---
 
 ## 📋 Table of Contents
 
-  - [✨ Core Features](https://www.google.com/search?q=%23-core-features)
-  - [🔩 Tech Stack](https://www.google.com/search?q=%23-tech-stack)
-  - [🚀 Getting Started](https://www.google.com/search?q=%23-getting-started)
-  - [📁 Project Structure](https://www.google.com/search?q=%23-project-structure)
-  - [🤝 Contributing](https://www.google.com/search?q=%23-contributing)
-  - [📝 License](https://www.google.com/search?q=%23-license)
+- [✨ Core Features](https://www.google.com/search?q=%23-core-features)
+- [🔩 Tech Stack](https://www.google.com/search?q=%23-tech-stack)
+- [🚀 Getting Started](https://www.google.com/search?q=%23-getting-started)
+- [📁 Project Structure](https://www.google.com/search?q=%23-project-structure)
+- [🤝 Contributing](https://www.google.com/search?q=%23-contributing)
+- [📝 License](https://www.google.com/search?q=%23-license)
 
------
+---
 
 ## ✨ Core Features
 
-  * 🤖 **AI Auto-Generation:** Creates subtasks, assigns owners, and generates starter drafts from raw meeting notes.
-  * 👥 **Groups & Rooms:** Collaborative spaces for team-based project organization.
-  * 🎨 **Sleek, Modern Design:** A "Dark Mode First" design using Tailwind CSS with vibrant gradients and a Soft UI aesthetic.
-  * 🛠️ **Full-Stack Application:** Built with Next.js (App Router) frontend and Firebase (Firestore, Auth) backend.
+- 🤖 **AI Auto-Generation:** Creates subtasks, assigns owners, and generates starter drafts from raw meeting notes.
+- 👥 **Groups & Rooms:** Collaborative spaces for team-based project organization.
+- 🎨 **Sleek, Modern Design:** A "Dark Mode First" design using Tailwind CSS with vibrant gradients and a Soft UI aesthetic.
+- 🛠️ **Full-Stack Application:** Built with Next.js (App Router) frontend and Firebase (Firestore, Auth) backend.
 
------
+---
 
 ## 🔩 Tech Stack
 
-  * **Frontend:** [Next.js](https://nextjs.org/) (App Router), [React](https://reactjs.org/), [Tailwind CSS](https://tailwindcss.com/)
-  * **Backend:** [Firebase](https://firebase.google.com/) (Firestore, Authentication)
-  * **Language:** TypeScript
+- **Frontend:** [Next.js](https://nextjs.org/) (App Router), [React](https://reactjs.org/), [Tailwind CSS](https://tailwindcss.com/)
+- **Backend:** [Firebase](https://firebase.google.com/) (Firestore, Authentication)
+- **Language:** TypeScript
 
------
+---
 
 ## 🚀 Getting Started
 
@@ -51,9 +54,9 @@ Follow these instructions to get a copy of the project up and running on your lo
 
 You will need the following software installed on your machine:
 
-  * [Node.js](https://nodejs.org/) (v18 or later)
-  * [npm](https://www.npmjs.com/) (comes with Node.js)
-  * A **Firebase Project** with **Firestore** and **Authentication** enabled.
+- [Node.js](https://nodejs.org/) (v18 or later)
+- [npm](https://www.npmjs.com/) (comes with Node.js)
+- A **Firebase Project** with **Firestore** and **Authentication** enabled.
 
 ### Setup
 
@@ -91,20 +94,20 @@ You will need the following software installed on your machine:
 
     Open [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000) with your browser to see the result.
 
------
+---
 
 ## 📁 Project Structure
 
 Here is an overview of the key folders in the project:
 
-| Folder | Description |
-| :--- | :--- |
-| `app/` | Next.js App Router for routing and page structure. |
-| `components/` | Reusable UI components (buttons, cards, navigation). |
-| `lib/` | Utility functions, Firebase configuration, and **TypeScript types**. |
-| `firebase/functions/` | Code for Firebase Cloud Functions (where the AI logic resides). |
+| Folder                | Description                                                          |
+| :-------------------- | :------------------------------------------------------------------- |
+| `app/`                | Next.js App Router for routing and page structure.                   |
+| `components/`         | Reusable UI components (buttons, cards, navigation).                 |
+| `lib/`                | Utility functions, Firebase configuration, and **TypeScript types**. |
+| `firebase/functions/` | Code for Firebase Cloud Functions (where the AI logic resides).      |
 
------
+---
 
 ## 🤝 Contributing
 
@@ -118,11 +121,12 @@ We welcome contributions\! Contributions are what make the open-source community
 
 Please check the **Issues** tab or submit a Pull Request.
 
------
+---
 
 ## 📝 License
 
 Distributed under the MIT License. See `LICENSE.md` for more information.
+
 ## Contributors ✨
 
 Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/docs/en/emoji-key)):

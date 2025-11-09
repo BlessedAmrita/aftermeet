@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { NextResponse } from "next/server";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 // Type definitions (these are still useful)
 interface Participant {
@@ -11,24 +11,19 @@ interface AITaskOutput {
   description: string;
   ownerName: string;
   ownerRole: string;
-  priority: 'High' | 'Medium' | 'Low';
+  priority: "High" | "Medium" | "Low";
   subtasks: { description: string; isComplete: boolean }[];
 }
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GEMINI_API_KEY!);
 const model = genAI.getGenerativeModel({
-  model: 'gemini-2.5-flash',
+  model: "gemini-2.5-flash",
 });
 
 // The Master Prompt Builder (same as before)
 // The Master Prompt Builder (Complete Version)
-const createMasterPrompt = (
-  notes: string,
-  participants: Participant[]
-) => {
-  const participantList = participants
-    .map((p) => `- ${p.name} (${p.role})`)
-    .join('\n');
+const createMasterPrompt = (notes: string, participants: Participant[]) => {
+  const participantList = participants.map((p) => `- ${p.name} (${p.role})`).join("\n");
 
   return `You are an expert project management assistant.
 Your goal is to extract all actionable tasks from a meeting and assign them to the correct person based on their role.
@@ -78,7 +73,7 @@ export async function POST(request: Request) {
     const { notes, groupId, meetingId, meetingTitle, participants } = body;
     if (!notes || !participants || !groupId) {
       return NextResponse.json(
-        { error: 'Missing required fields: notes, groupId, or participants' },
+        { error: "Missing required fields: notes, groupId, or participants" },
         { status: 400 }
       );
     }
@@ -86,9 +81,9 @@ export async function POST(request: Request) {
     // 3. Build the Prompt and Call Gemini
     const prompt = createMasterPrompt(notes, participants);
     const result = await model.generateContent({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
-        responseMimeType: 'application/json',
+        responseMimeType: "application/json",
         temperature: 0.2,
       },
     });
@@ -99,11 +94,8 @@ export async function POST(request: Request) {
     try {
       aiTasks = JSON.parse(responseText);
     } catch (e) {
-      console.error('Gemini JSON parsing error:', responseText);
-      return NextResponse.json(
-        { error: 'AI failed to return valid JSON.' },
-        { status: 500 }
-      );
+      console.error("Gemini JSON parsing error:", responseText);
+      return NextResponse.json({ error: "AI failed to return valid JSON." }, { status: 500 });
     }
 
     // 4. Transform AI tasks to match Task interface format
@@ -112,7 +104,7 @@ export async function POST(request: Request) {
       const owner = participants.find(
         (p) => p.name === aiTask.ownerName || p.role === aiTask.ownerRole
       );
-      const ownerId = owner?.uid || participants[0]?.uid || ''; // Fallback to first participant
+      const ownerId = owner?.uid || participants[0]?.uid || ""; // Fallback to first participant
 
       // Transform subtasks from AI format to Task interface format
       const transformedSubtasks = aiTask.subtasks.map((subtask) => ({
@@ -121,14 +113,14 @@ export async function POST(request: Request) {
       }));
 
       return {
-        meetingId: meetingId || '', // Will be set by client
+        meetingId: meetingId || "", // Will be set by client
         groupId,
         originalTask: aiTask.description,
         ownerId,
         priority: aiTask.priority,
-        status: 'To Do' as const,
+        status: "To Do" as const,
         subtasks: transformedSubtasks,
-        starterDraft: '', // Will be generated later via draft-generation API
+        starterDraft: "", // Will be generated later via draft-generation API
         createdAt: new Date().toISOString(),
       };
     });
@@ -138,19 +130,15 @@ export async function POST(request: Request) {
       {
         success: true,
         meetingId: meetingId || null,
-        meetingTitle: meetingTitle || 'Untitled Meeting',
+        meetingTitle: meetingTitle || "Untitled Meeting",
         tasks: transformedTasks,
         rawNotes: notes,
-        message: `Successfully processed ${transformedTasks.length} task(s)`
+        message: `Successfully processed ${transformedTasks.length} task(s)`,
       },
       { status: 200 }
     );
-
   } catch (error: any) {
-    console.error('Error in /api/process-meeting:', error);
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: 500 }
-    );
+    console.error("Error in /api/process-meeting:", error);
+    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
   }
 }

@@ -60,7 +60,6 @@ export default function SchedulePage() {
         </p>
       </div>
 
-     
       <CalendarGrid currentDate={currentDate} setCurrentDate={setCurrentDate} tasks={tasks} />
 
       <div>

@@ -32,7 +32,6 @@
 //   const [userName, setUserName] = useState("Guest");
 //   const [userInitials, setUserInitials] = useState("G");
 
-
 //   const pathname = usePathname();
 //   const isActive = (path: string) => pathname === path;
 
@@ -100,7 +99,6 @@
 //           </div>
 //         </div>
 
-
 //         <nav className="hidden items-center gap-8 md:flex">
 //           {navItems.map((item) => {
 //             const Icon = item.icon;
@@ -122,8 +120,6 @@
 //             );
 //           })}
 //         </nav>
-
-
 
 //         {isAuthenticated && (
 //           <Button
@@ -250,10 +246,11 @@ export default function DashboardHeader({
                   variant="ghost"
                   size="lg"
                   // MODIFIED: Added gradient for active and shadow for hover
-                  className={`flex items-center gap-2 transition-all duration-200 ${isActive(item.path)
-                      ? "bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent font-bold"
-                      : "text-muted-foreground hover:shadow-md hover:bg-gray-100"
-                    }`}
+                  className={`flex items-center gap-2 transition-all duration-200 ${
+                    isActive(item.path)
+                      ? "bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text font-bold text-transparent"
+                      : "text-muted-foreground hover:bg-gray-100 hover:shadow-md"
+                  }`}
                 >
                   <span>{item.name}</span>
                 </Button>

@@ -14,11 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Users } from "lucide-react";
 import { toast } from "sonner";
-import {
-  fetchUserGroups,
-  createNewGroup,
-  joinGroupByCode,
-} from "@/services/GroupService";
+import { fetchUserGroups, createNewGroup, joinGroupByCode } from "@/services/GroupService";
 import GroupCard from "@/components/groups/GroupCard";
 import { Group } from "@/lib/types";
 
@@ -99,7 +95,7 @@ export default function GroupsPage() {
             <DialogContent className="max-w-l max-h-[80vh] overflow-y-auto bg-white text-black">
               <DialogHeader>
                 <DialogTitle className="text-2xl">
-                  <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text font-bold text-transparent">
                     Join a Group
                   </span>
                 </DialogTitle>
@@ -135,7 +131,7 @@ export default function GroupsPage() {
             <DialogContent className="max-w-l max-h-[80vh] overflow-y-auto bg-white text-black">
               <DialogHeader>
                 <DialogTitle className="text-2xl">
-                  <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text font-bold text-transparent">
                     Create New Group
                   </span>
                 </DialogTitle>
@@ -166,9 +162,7 @@ export default function GroupsPage() {
 
       {/* group list rendering */}
       {groups.length === 0 ? (
-
-        <Card className="bg-white/60 backdrop-blur-md shadow-lg border-0">
-
+        <Card className="border-0 bg-white/60 shadow-lg backdrop-blur-md">
           <CardContent className="bg-transparent py-16 text-center">
             <Users className="text-muted-foreground mx-auto mb-4 h-16 w-16 opacity-50" />
             <h3 className="mb-2 text-xl font-bold">No groups yet</h3>
@@ -192,12 +186,7 @@ export default function GroupsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
-            <GroupCard
-              key={group.id}
-              group={group}
-              copiedId={copiedId}
-              setCopiedId={setCopiedId}
-            />
+            <GroupCard key={group.id} group={group} copiedId={copiedId} setCopiedId={setCopiedId} />
           ))}
         </div>
       )}

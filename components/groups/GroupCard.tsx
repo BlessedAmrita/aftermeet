@@ -18,7 +18,6 @@ export default function GroupCard({ group, copiedId, setCopiedId }: GroupCardPro
   const router = useRouter();
 
   const handleCopyInviteCode = (code: string, groupId: string) => {
-    
     const textArea = document.createElement("textarea");
     textArea.value = code;
     document.body.appendChild(textArea);
@@ -34,16 +33,17 @@ export default function GroupCard({ group, copiedId, setCopiedId }: GroupCardPro
   return (
     <Card
       key={group.id}
-      className="p-2 shadow-lg bg-white/60 backdrop-blur-md border-0"
+      className="border-0 bg-white/60 p-2 shadow-lg backdrop-blur-md"
       onClick={() => router.push(`/groups/${group.id}`)}
     >
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-       
           <div className="gradient-blue-cyan h-3 w-3 rounded-full" />
           {group.name}
         </CardTitle>
-        <CardDescription className="transition-colors hover:text-gray-600">Click to view details</CardDescription>
+        <CardDescription className="transition-colors hover:text-gray-600">
+          Click to view details
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-2">
