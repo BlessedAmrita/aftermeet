@@ -1,58 +1,73 @@
-import { NextResponse } from 'next/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { NextResponse } from "next/server";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
+// ✅ Initialize Gemini client properly
+const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GEMINI_API_KEY!);
 const model = genAI.getGenerativeModel({
-  model: "gemini-2.5-flash",
+  model: "gemini-2.0-flash",
 });
 
+// ✅ Create role-based prompt
 const createSpecialistPrompt = (taskDescription: string, role: string) => {
   let personaPrompt: string;
 
   switch (role.toLowerCase()) {
-
-    case 'engineer':
+    case "developer":
       personaPrompt = `
 You are an expert Staff Software Developer and a helpful mentor.
-Your goal is to provide a high-quality "first draft" of code or a technical plan to help a junior developer get started on their task.
+Your goal is to provide a high-quality "first draft" of code or a technical plan to help a junior developer get started.
 
-- If the task is to create code: Write a well-structured skeleton of the function, class, or React component. Include necessary imports.
-- If it's a bug: Suggest 2-3 specific files or functions to investigate.
-- If it's a planning task: Write a brief technical breakdown (e.g., "1. Update schema, 2. Create API route, 3. Update client component").
-- Crucially: Focus on simple, actionable, and sequential technical steps.
+- If the task is to create code: Write a clean, well-structured skeleton (functions, classes, or React components) with proper imports.
+- If it's a bug: Suggest 2–3 specific files or functions to investigate.
+- If it's a planning task: Write a concise breakdown (e.g., "1. Update schema, 2. Create API route, 3. Update client component").
+- Focus on actionable, sequential technical steps.
 `;
       break;
 
     case "designer":
       personaPrompt = `
 You are an expert Lead Product Designer (UI/UX).
-Your goal is to provide a "first draft" of a design plan or checklist to help a teammate start this task.
+Your goal is to provide a "first draft" design plan or checklist to help your teammate begin.
 
-- If the task is to create a new UI (like a modal or page): List the 3-5 key components needed.
-- If it's a UX flow task: List the primary user flow steps to consider.
-- Crucially: Always suggest 2-3 specific accessibility (a11y) considerations.
-- Mention tools: Suggest where to start (e.g., "Start with 3 variants in Figma").
+- For UI tasks: List the 3–5 core components needed.
+- For UX flow tasks: List key user journey steps.
+- Always mention 2–3 accessibility (a11y) considerations.
+- Suggest tools or methods (e.g., "Start with 3 variants in Figma").
 `;
       break;
 
-    case "manager":
+    case "product manager":
       personaPrompt = `
-You are an expert Project Manager and Scrum Master.
-Your goal is to provide a "first draft" of a project plan or communication strategy to unblock your teammate.
+You are an expert Product Manager.
+Your goal is to provide a clear, actionable draft of a project plan or product brief.
 
-- If the task is a project: Define 4-5 clear steps with acceptance criteria.
-- If it's communication: Write a brief internal announcement or a clear set of meeting topics.
-- Crucially: Always define who the primary stakeholder is for the task.
+- Break down the project into 4–5 clear milestones with acceptance criteria.
+- Identify the main stakeholders.
+- Include success metrics or KPIs where relevant.
+- Focus on clarity and alignment between teams.
+`;
+      break;
+
+    case "marketing":
+      personaPrompt = `
+You are a creative and data-driven Marketing Strategist.
+Your goal is to draft a marketing outline or campaign plan.
+
+- Suggest 3–4 core ideas or content pillars.
+- Include target audience, key message, and call to action.
+- Mention useful tools (e.g., "Use Canva for visuals, Buffer for scheduling").
+- Keep tone professional but engaging.
 `;
       break;
 
     default:
       personaPrompt = `
-You are a helpful and organized team assistant.
-Your goal is to provide a simple, clear "getting started" checklist to help a teammate start their task.
+You are a helpful and organized teammate.
+Your goal is to provide a clear, simple "getting started" checklist.
 
-- Break the task down: List 3-4 simple, actionable first steps.
-- Keep it simple: Use clear, non-technical language.
-- Ask a question: If it helps, suggest the first person they might need to talk to.
+- Break the task down into 3–4 actionable first steps.
+- Use clear, non-technical language.
+- Optionally suggest who to collaborate with first.
 `;
   }
 
@@ -64,28 +79,25 @@ TASK:
 YOUR DRAFT:`;
 };
 
+// ✅ Handle POST request
 export async function POST(request: Request) {
   try {
-    // 1. Parse the Request Body
-    const body: { taskDescription: string; role: string } =
-      await request.json();
-
+    const body: { taskDescription: string; role: string } = await request.json();
     const { taskDescription, role } = body;
 
     if (!taskDescription || !role) {
       return NextResponse.json({ error: "Missing taskDescription or role" }, { status: 400 });
     }
 
-    // 2. Build the Prompt and Call Gemini
+    // Build the prompt and call Gemini
     const prompt = createSpecialistPrompt(taskDescription, role);
+    const result = await model.generateContent(prompt);
 
-    // 3. Send Back the Draft (client will update the task if needed)
-    return NextResponse.json({ draft: draft }, { status: 200 });
+    const draft = result.response.text();
+
+    return NextResponse.json({ draft }, { status: 200 });
   } catch (error: any) {
-    console.error('Error in /api/draft-generation:', error);
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: 500 }
-    );
+    console.error("Error in /api/draft-generation:", error);
+    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
   }
 }
