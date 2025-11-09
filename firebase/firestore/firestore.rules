@@ -1,62 +1,47 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
     // --- Helper Function ---
-    // This function checks if a user is a member of a specific group.
-    // Note: Firestore rules don't have direct "in array" support, so we use a workaround
-    // by checking if the group document exists and the user is authenticated.
-    // The actual membership check is done via queries (array-contains) in the application code.
     function isGroupMember(groupId) {
-      // For now, we'll rely on the application-level queries to filter by memberUids
-      // This is a simplified check - in production, you might want to use a different structure
-      // or implement server-side validation
       return request.auth != null && exists(/databases/$(database)/documents/groups/$(groupId));
     }
 
-// --- USERS Collection ---
-// Users can read anyone's public profile (name, role).
-// Users can only create or update their OWN profile.
-match /users/{userId} {
-  allow read: if request.auth != null;
-  allow create, update: if request.auth != null && request.auth.uid == userId;
-  // No one can delete a user profile for now.
-  allow delete: if false;
-}
+    // --- USERS Collection ---
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false;
+    }
 
-// --- GROUPS Collection ---
-// Any logged-in user can read the list of groups and create a new one.
-match /groups/{groupId} {
-  allow read, create: if request.auth != null;
-  // You can only delete a group if you are the admin.
-  allow delete: if request.auth != null && resource.data.adminUid == request.auth.uid;
-  // Allow updates: Admin can update anything, or any user can add themselves to memberUids
-  allow update: if request.auth != null && (
-    // Admin can update anything
-    resource.data.adminUid == request.auth.uid ||
-    // Any authenticated user can add themselves to memberUids (for joining)
-    // This allows arrayUnion operations which add the user's UID
-    request.resource.data.memberUids.hasAny([request.auth.uid])
-  );
-}
+    // --- GROUPS Collection ---
+    match /groups/{groupId} {
+      allow read, create: if request.auth != null;
+      allow delete: if request.auth != null && resource.data.adminUid == request.auth.uid;
+      allow update: if request.auth != null && (
+        resource.data.adminUid == request.auth.uid ||
+        request.resource.data.memberUids.hasAny([request.auth.uid])
+      );
+    }
 
-// --- MEETINGS Collection ---
-// You must be a group member to read or create a meeting for that group.
-match /meetings/{meetingId} {
-  allow read: if request.auth != null && isGroupMember(resource.data.groupId);
-  allow create: if request.auth != null && isGroupMember(request.resource.data.groupId);
-  // Only the meeting creator can update/delete it.
-  // Note: If meetings use userId instead of createdBy, update accordingly
-  allow update, delete: if request.auth != null && (
-    resource.data.createdBy == request.auth.uid ||
-    resource.data.userId == request.auth.uid
-  );
-}
+    // --- MEETINGS Collection ---
+    match /meetings/{meetingId} {
+      allow read: if request.auth != null && isGroupMember(resource.data.groupId);
+      allow create: if request.auth != null && isGroupMember(request.resource.data.groupId);
+      allow update, delete: if request.auth != null && (
+        resource.data.createdBy == request.auth.uid ||
+        resource.data.userId == request.auth.uid
+      );
+    }
 
-// --- TASKS Collection ---
-// You must be a group member to read, create, or update tasks for that group.
-match /tasks/{taskId} {
-  allow read, update: if request.auth != null && isGroupMember(resource.data.groupId);
-  allow create: if request.auth != null && isGroupMember(request.resource.data.groupId);
-  allow delete: if false; 
+    // --- TASKS Collection ---
+    match /tasks/{taskId} {
+      allow read, update: if request.auth != null && (
+        isGroupMember(resource.data.groupId) ||
+        resource.data.ownerId == request.auth.uid
+      );
+      allow create: if request.auth != null && isGroupMember(request.resource.data.groupId);
+      allow delete: if false;
+    }
+  }
 }
-}}

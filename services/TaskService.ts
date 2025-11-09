@@ -1,5 +1,5 @@
 import { db, auth } from "@/firebase/firebase";
-import { collection, query, where, getDocs, doc, updateDoc } from "firebase/firestore";
+import { collection, query, where, getDocs, getDoc, doc, updateDoc } from "firebase/firestore";
 import { toast } from "sonner";
 import { Task } from "@/lib/types";
 
@@ -17,46 +17,53 @@ export const getPriorityColor = (priority: string): string => {
   }
 };
 
-// Firestore requires separate lookups for related data, unlike Supabase joins.
-// For simplicity, we are fetching groups based on user membership and then querying tasks.
+// Helper to get group names by ID
+async function fetchGroupNames(groupIds: string[]) {
+  const names: Record<string, string> = {};
+  const promises = groupIds.map(async (id) => {
+    const groupRef = doc(db, "groups", id);
+    const snap = await getDoc(groupRef);
+    if (snap.exists()) {
+      names[id] = snap.data().name || `Group-${id.substring(0, 4)}`;
+    } else {
+      names[id] = `Group-${id.substring(0, 4)}`;
+    }
+  });
+  await Promise.all(promises);
+  return names;
+}
 
-// Fetches all tasks belonging to groups the current user is a member of.
+// ✅ Fetch tasks assigned to the currently logged-in user
 export async function fetchUserTasks(): Promise<Task[]> {
   const user = auth.currentUser;
   if (!user) return [];
 
   try {
-    // 1. Get user's groups (by checking where memberUids contains the user's UID)
-    const groupQuery = query(
-      collection(db, "groups"),
-      where("memberUids", "array-contains", user.uid)
-    );
-    const groupSnapshot = await getDocs(groupQuery);
-    const groupIds = groupSnapshot.docs.map((doc) => doc.id);
-
-    if (groupIds.length === 0) return [];
-
-    // 2. Load tasks for all found group IDs
-    // FIXME: Firestore `where("groupId", "in", groupIds)` is limited to 10 group IDs.
-    const tasksQuery = query(
-      collection(db, "tasks"),
-      where("groupId", "in", groupIds)
-      // without complex indexing. We will sort in the UI.
-    );
-
+    // ✅ Fetch only tasks owned by the current user
+    const tasksQuery = query(collection(db, "tasks"), where("ownerId", "==", user.uid));
     const tasksSnapshot = await getDocs(tasksQuery);
 
-    return tasksSnapshot.docs.map((doc) => {
-      // Get the core document data
-      const data = doc.data();
+    if (tasksSnapshot.empty) return [];
 
-      // FIXME: Use optional chaining and cast to unknown first to satisfy TypeScript.
+    // Extract unique groupIds from tasks
+    const groupIds = Array.from(
+      new Set(tasksSnapshot.docs.map((doc) => doc.data().groupId))
+    ).filter(Boolean);
+
+    // ✅ Fetch corresponding group names
+    const groupNames = await fetchGroupNames(groupIds);
+
+    // Map tasks and attach group names
+    return tasksSnapshot.docs.map((docSnap) => {
+      const data = docSnap.data();
+      const groupName = groupNames[data.groupId] || "Unknown Group";
+
       return {
         ...(data as Task),
-        id: doc.id,
-        groups: { name: `Group-${data.groupId?.substring(0, 4)}` },
+        id: docSnap.id,
+        groups: { name: groupName },
         profiles: { name: `User-${data.ownerId?.substring(0, 4)}` },
-      } as unknown as Task;
+      } as Task;
     });
   } catch (error) {
     console.error("Error fetching tasks:", error);
@@ -65,7 +72,7 @@ export async function fetchUserTasks(): Promise<Task[]> {
   }
 }
 
-// Updates the status of a specific task.
+// ✅ Update task status (unchanged)
 export async function updateTaskStatus(taskId: string, newStatus: string): Promise<boolean> {
   try {
     const taskRef = doc(db, "tasks", taskId);

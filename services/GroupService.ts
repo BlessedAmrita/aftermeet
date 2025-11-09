@@ -121,12 +121,12 @@ export async function joinGroupByCode(code: string): Promise<Group | null> {
       console.error("Firestore error message:", error.message);
     }
     // Provide more specific error messages
-    if (error.code === 'permission-denied') {
+    if (error.code === "permission-denied") {
       toast.error("Permission denied. Check Firestore rules.");
-    } else if (error.code === 'not-found') {
+    } else if (error.code === "not-found") {
       toast.error("Group not found.");
     } else {
-      toast.error(`Failed to join group: ${error.message || 'Unknown error'}`);
+      toast.error(`Failed to join group: ${error.message || "Unknown error"}`);
     }
     return null;
   }

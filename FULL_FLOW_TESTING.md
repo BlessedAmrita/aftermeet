@@ -15,6 +15,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
 ### Phase 1: Create Test Accounts
 
 #### Account 1: Designer (Sarah)
+
 1. Go to `http://localhost:3000/signup`
 2. Fill in:
    - **Email:** `sarah@test.com`
@@ -26,6 +27,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
 5. **Logout** (click logout button in header)
 
 #### Account 2: Engineer (John)
+
 1. Go to `http://localhost:3000/signup`
 2. Fill in:
    - **Email:** `john@test.com`
@@ -37,6 +39,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
 5. **Logout**
 
 #### Account 3: Product Manager (Mike)
+
 1. Go to `http://localhost:3000/signup`
 2. Fill in:
    - **Email:** `mike@test.com`
@@ -71,6 +74,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
 ### Phase 3: Add Members to Group
 
 #### Add John (Engineer)
+
 1. **Logout** from Sarah's account
 2. **Login as John** (`john@test.com` / `password123`)
 3. Go to **Groups** page
@@ -82,6 +86,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
    - Group appears in John's groups list
 
 #### Add Mike (Product Manager)
+
 1. **Logout** from John's account
 2. **Login as Mike** (`mike@test.com` / `password123`)
 3. Go to **Groups** page
@@ -106,11 +111,12 @@ This guide walks you through testing the complete AfterMeet application flow in 
    - **Meeting Title:** `Q1 Sprint Planning`
    - **Select Group:** Choose "Sprint Planning Team"
    - **Meeting Notes:** Paste this sample:
+
      ```
      Sprint Planning Meeting - January 15, 2024
-     
+
      Attendees: Sarah (Developer), John (Designer), Mike (PM)
-     
+
      Discussion:
      - We need to build a new login feature with email and password
      - Sarah will create the UI mockups and design system
@@ -186,12 +192,14 @@ This guide walks you through testing the complete AfterMeet application flow in 
 ## Testing Checklist
 
 ### Authentication & User Management
+
 - [ ] Can create multiple accounts
 - [ ] Can login with different accounts
 - [ ] Username displays correctly in navbar ("Welcome back {name}")
 - [ ] Can logout successfully
 
 ### Groups
+
 - [ ] Can create a new group
 - [ ] Invite code is generated
 - [ ] Can join group with invite code
@@ -199,6 +207,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
 - [ ] Group appears in all members' group lists
 
 ### Meeting Processing
+
 - [ ] Can open meeting modal
 - [ ] Can select a group
 - [ ] Can enter meeting notes
@@ -207,6 +216,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
 - [ ] Redirects to tasks page after processing
 
 ### Tasks
+
 - [ ] Tasks appear in tasks list
 - [ ] Tasks have correct owners assigned
 - [ ] Tasks have priorities (High/Medium/Low)
@@ -216,6 +226,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
 - [ ] Tasks filter by status/priority
 
 ### Schedule
+
 - [ ] Schedule page loads
 - [ ] Tasks appear in calendar
 - [ ] Active tasks list shows correct tasks
@@ -225,16 +236,19 @@ This guide walks you through testing the complete AfterMeet application flow in 
 ## Common Issues & Solutions
 
 ### Issue: "No groups found" after creating
+
 - **Solution:** Refresh the page or check browser console for errors
 - **Check:** Firestore rules allow group creation
 
 ### Issue: "Failed to process meeting notes"
-- **Check:** 
+
+- **Check:**
   - `.env.local` has `GOOGLE_GEMINI_API_KEY`
   - API key is valid and has quota
   - Browser console for detailed error
 
 ### Issue: Tasks not appearing
+
 - **Check:**
   - Firestore rules allow task creation
   - Collection name is `tasks` (lowercase)
@@ -242,10 +256,12 @@ This guide walks you through testing the complete AfterMeet application flow in 
   - Network tab to see if API call succeeded
 
 ### Issue: "Authentication required"
+
 - **Solution:** Make sure you're logged in
 - **Check:** Firebase Auth is configured correctly
 
 ### Issue: Can't join group
+
 - **Check:**
   - Invite code is correct (case-sensitive)
   - Group exists in Firestore
@@ -256,11 +272,13 @@ This guide walks you through testing the complete AfterMeet application flow in 
 ## Advanced Testing Scenarios
 
 ### Test 1: Multiple Meetings
+
 1. Process 2-3 different meetings in the same group
 2. ✅ Verify all tasks appear in tasks list
 3. ✅ Verify tasks are linked to correct meetings
 
 ### Test 2: Task Assignment Accuracy
+
 1. Process meeting with clear role-based tasks
 2. ✅ Verify:
    - Design tasks → Assigned to Designer
@@ -268,6 +286,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
    - Product tasks → Assigned to PM
 
 ### Test 3: Large Meeting Notes
+
 1. Process a long meeting transcript (500+ words)
 2. ✅ Verify:
    - API handles large input
@@ -275,6 +294,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
    - No timeout errors
 
 ### Test 4: Edge Cases
+
 1. **Empty notes:** Try processing with minimal text
 2. **No participants:** Test with empty participants array
 3. **Invalid group:** Try processing with non-existent group ID
@@ -284,6 +304,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
 ## Browser DevTools Tips
 
 ### Monitor Network Requests
+
 1. Open DevTools (F12)
 2. Go to **Network** tab
 3. Filter by **Fetch/XHR**
@@ -293,6 +314,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
    - Firestore requests
 
 ### Check Console for Errors
+
 1. Open **Console** tab
 2. Look for:
    - Red error messages
@@ -300,6 +322,7 @@ This guide walks you through testing the complete AfterMeet application flow in 
    - API errors
 
 ### Inspect Firestore Data
+
 1. Go to Firebase Console
 2. Navigate to Firestore Database
 3. Check collections:
@@ -319,7 +342,7 @@ After completing all phases, you should have:
 ✅ **1 meeting** document in `meetings` collection  
 ✅ **3-5 tasks** in `tasks` collection (depending on meeting notes)  
 ✅ **Tasks assigned** to different users based on roles  
-✅ **All features working** end-to-end  
+✅ **All features working** end-to-end
 
 ---
 
@@ -343,4 +366,3 @@ This covers the core functionality in ~5 minutes!
 - Verify `.env.local` is configured
 - Check Firestore rules are deployed
 - Review `INTEGRATION_ISSUES.md` for known issues
-

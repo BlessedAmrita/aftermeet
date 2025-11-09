@@ -17,7 +17,7 @@ export default function GroupDetailsPage() {
   const router = useRouter();
   const { user } = useAuth();
   const groupId = params.id as string;
-  
+
   const [group, setGroup] = useState<Group | null>(null);
   const [loading, setLoading] = useState(true);
   const [showMeetingModal, setShowMeetingModal] = useState(false);
@@ -29,7 +29,7 @@ export default function GroupDetailsPage() {
 
       try {
         const groupDoc = await getDoc(doc(db, "groups", groupId));
-        
+
         if (!groupDoc.exists()) {
           toast.error("Group not found");
           router.push("/groups");
@@ -56,7 +56,7 @@ export default function GroupDetailsPage() {
 
   const handleCopyInviteCode = () => {
     if (!group) return;
-    
+
     navigator.clipboard.writeText(group.inviteCode);
     setCopiedCode(true);
     toast.success("Invite code copied!");
@@ -81,11 +81,7 @@ export default function GroupDetailsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => router.push("/groups")}
-        >
+        <Button variant="ghost" size="icon" onClick={() => router.push("/groups")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-4xl font-bold">
@@ -96,7 +92,7 @@ export default function GroupDetailsPage() {
       </div>
 
       {/* Group Info Card */}
-      <Card className="bg-white/60 backdrop-blur-md shadow-lg border-0">
+      <Card className="border-0 bg-white/60 shadow-lg backdrop-blur-md">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
@@ -106,18 +102,14 @@ export default function GroupDetailsPage() {
         <CardContent className="space-y-4">
           {/* Invite Code */}
           <div>
-            <label className="text-sm font-medium text-muted-foreground mb-2 block">
+            <label className="text-muted-foreground mb-2 block text-sm font-medium">
               Invite Code
             </label>
             <div className="flex items-center gap-2">
-              <code className="bg-muted flex-1 rounded px-3 py-2 text-sm font-mono select-text">
+              <code className="bg-muted flex-1 rounded px-3 py-2 font-mono text-sm select-text">
                 {group.inviteCode}
               </code>
-              <Button
-                size="icon"
-                variant="outline"
-                onClick={handleCopyInviteCode}
-              >
+              <Button size="icon" variant="outline" onClick={handleCopyInviteCode}>
                 {copiedCode ? (
                   <Check className="h-4 w-4 text-green-500" />
                 ) : (
@@ -129,15 +121,13 @@ export default function GroupDetailsPage() {
 
           {/* Members Count */}
           <div>
-            <label className="text-sm font-medium text-muted-foreground mb-2 block">
-              Members
-            </label>
+            <label className="text-muted-foreground mb-2 block text-sm font-medium">Members</label>
             <p className="text-lg font-semibold">{group.memberUids.length} member(s)</p>
           </div>
 
           {/* Action Buttons */}
           {isMember && (
-            <div className="pt-4 flex justify-center">
+            <div className="flex justify-center pt-4">
               <Button
                 onClick={() => setShowMeetingModal(true)}
                 className="max-w-1/2 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
@@ -149,13 +139,10 @@ export default function GroupDetailsPage() {
 
           {!isMember && (
             <div className="pt-4">
-              <p className="text-muted-foreground text-sm mb-2">
+              <p className="text-muted-foreground mb-2 text-sm">
                 You need to join this group to process meetings
               </p>
-              <Button
-                variant="outline"
-                onClick={() => router.push("/groups")}
-              >
+              <Button variant="outline" onClick={() => router.push("/groups")}>
                 Go to Groups
               </Button>
             </div>
@@ -174,4 +161,3 @@ export default function GroupDetailsPage() {
     </div>
   );
 }
-

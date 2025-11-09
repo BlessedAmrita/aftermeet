@@ -2,12 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -179,32 +174,38 @@ export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingM
       setLoading(false);
     }
   };
- 
+
   return (
     <Dialog open={isOpen} onOpenChange={() => !loading && onClose()}>
-      <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto bg-white text-black border-gray-200">
+      <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto border-gray-200 bg-white text-black">
         <DialogHeader>
-          <DialogTitle className="bg-gradient-to-r font-bold text-2xl from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">Process Meeting Notes</DialogTitle>
+          <DialogTitle className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-2xl font-bold text-transparent">
+            Process Meeting Notes
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="space-y-2">
-            <Label htmlFor="title" className="text-black">Meeting Title (Optional)</Label>
+            <Label htmlFor="title" className="text-black">
+              Meeting Title (Optional)
+            </Label>
             <Input
               id="title"
               value={meetingTitle}
               onChange={(e) => setMeetingTitle(e.target.value)}
               placeholder="e.g., Q1 Planning Session"
-              className="bg-white text-black border-gray-300"
+              className="border-gray-300 bg-white text-black"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="group" className="text-black">Select Group</Label>
+            <Label htmlFor="group" className="text-black">
+              Select Group
+            </Label>
             <select
               id="group"
               value={selectedGroupId}
               onChange={(e) => setSelectedGroupId(e.target.value)}
-              className="bg-white text-black w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-black focus:ring-2 focus:ring-purple-500 focus:outline-none"
               required
             >
               <option value="">Select a group...</option>
@@ -217,28 +218,25 @@ export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingM
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes" className="text-black">Meeting Notes</Label>
+            <Label htmlFor="notes" className="text-black">
+              Meeting Notes
+            </Label>
             <Textarea
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Paste your meeting notes here..."
-              className="min-h-[200px] bg-white text-black border-gray-300"
+              className="min-h-[200px] border-gray-300 bg-white text-black"
               required
             />
-            <p className="text-gray-600 text-sm">
+            <p className="text-sm text-gray-600">
               Paste your raw meeting notes. Our AI will extract tasks, assign owners, and generate
               initial drafts.
             </p>
           </div>
 
           <div className="flex justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={loading}
-            >
+            <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
               Cancel
             </Button>
             <Button
