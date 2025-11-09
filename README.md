@@ -133,6 +133,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
 <table>
   <tbody>
     <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/BlessedAmrita"><img src="https://avatars.githubusercontent.com/u/153388147?v=4?s=100" width="100px;" alt="BlessedAmrita"/><br /><sub><b>BlessedAmrita</b></sub></a><br /><a href="https://github.com/BlessedAmrita/aftermeet/commits?author=BlessedAmrita" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/siddhinarayan09"><img src="https://avatars.githubusercontent.com/u/157289600?v=4?s=100" width="100px;" alt="Siddhi Narayan"/><br /><sub><b>Siddhi Narayan</b></sub></a><br /><a href="https://github.com/BlessedAmrita/aftermeet/commits?author=siddhinarayan09" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Tanya-Vardhan"><img src="https://avatars.githubusercontent.com/u/148012917?v=4?s=100" width="100px;" alt="Tanya"/><br /><sub><b>Tanya</b></sub></a><br /><a href="https://github.com/BlessedAmrita/aftermeet/commits?author=Tanya-Vardhan" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Rayuga221b"><img src="https://avatars.githubusercontent.com/u/144985206?v=4?s=100" width="100px;" alt="Rayuga221b"/><br /><sub><b>Rayuga221b</b></sub></a><br /><a href="https://github.com/BlessedAmrita/aftermeet/commits?author=Rayuga221b" title="Code">💻</a></td>
