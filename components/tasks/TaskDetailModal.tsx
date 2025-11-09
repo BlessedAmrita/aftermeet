@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Select,
@@ -11,16 +12,19 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { Sparkles, Eye } from "lucide-react";
 import { Task } from "@/lib/types";
 import { updateTaskStatus, getPriorityColor } from "@/services/TaskService";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/firebase/firebase";
+import { getAuth } from "firebase/auth";
 import { toast } from "sonner";
 
 interface TaskDetailModalProps {
   selectedTask: Task | null;
   setSelectedTask: (task: Task | null) => void;
-  onUpdate: () => void; // Function to re-fetch tasks after update
+  onUpdate: () => void;
 }
 
 export default function TaskDetailModal({
@@ -28,34 +32,50 @@ export default function TaskDetailModal({
   setSelectedTask,
   onUpdate,
 }: TaskDetailModalProps) {
+  const router = useRouter();
+  const [userRole, setUserRole] = useState<string>("developer");
   const [updatingSubtask, setUpdatingSubtask] = useState(false);
+  const [loadingIdx, setLoadingIdx] = useState<number | null>(null);
 
+  // ✅ Fetch user role
+  useEffect(() => {
+    const fetchUserRole = async () => {
+      try {
+        const auth = getAuth();
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        if (userDoc.exists()) {
+          const data = userDoc.data();
+          if (data.role) setUserRole(data.role);
+        }
+      } catch (err) {
+        console.error("Error fetching user role:", err);
+      }
+    };
+    fetchUserRole();
+  }, []);
+
+  // ✅ Handle status change
   const handleStatusChange = async (newStatus: string) => {
     if (!selectedTask) return;
     const success = await updateTaskStatus(selectedTask.id, newStatus);
     if (success) {
-      setSelectedTask({
-        ...selectedTask,
-        status: newStatus as "To Do" | "Drafting" | "In Progress" | "Complete",
-      });
+      setSelectedTask({ ...selectedTask, status: newStatus as Task["status"] });
       onUpdate();
     }
   };
 
-  // ✅ Handle subtask completion toggle
+  // ✅ Toggle subtask completion
   const toggleSubtask = async (index: number) => {
     if (!selectedTask || updatingSubtask) return;
     setUpdatingSubtask(true);
-
     try {
       const updatedSubtasks = [...(selectedTask.subtasks || [])];
       updatedSubtasks[index].completed = !updatedSubtasks[index].completed;
-
-      // Update Firestore
       const taskRef = doc(db, "tasks", selectedTask.id);
       await updateDoc(taskRef, { subtasks: updatedSubtasks });
-
-      // Update local UI
       setSelectedTask({ ...selectedTask, subtasks: updatedSubtasks });
       toast.success(
         updatedSubtasks[index].completed ? "Subtask marked complete!" : "Subtask marked incomplete!"
@@ -69,8 +89,66 @@ export default function TaskDetailModal({
     }
   };
 
-  if (!selectedTask) return null;
+  // ✅ Generate or retrieve AI Plan
+  const handleGeneratePlan = async (subtaskText: string, idx: number) => {
+    if (!selectedTask) return;
 
+    try {
+      setLoadingIdx(idx);
+      const taskRef = doc(db, "tasks", selectedTask.id);
+      const taskSnap = await getDoc(taskRef);
+
+      // Check if plan already exists
+      const existingSubtasks = taskSnap.exists() ? taskSnap.data().subtasks || [] : [];
+      if (existingSubtasks[idx]?.aiPlan) {
+        toast.info("Plan already exists — opening it!");
+        handleViewPlan(subtaskText, existingSubtasks[idx].aiPlan);
+        return;
+      }
+
+      // Generate plan if not found
+      const response = await fetch("/api/draft-generation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          taskDescription: subtaskText,
+          role: userRole,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Failed to generate draft");
+
+      // 🔥 Save to Firestore
+      const updatedSubtasks = [...existingSubtasks];
+      updatedSubtasks[idx].aiPlan = data.draft;
+      await updateDoc(taskRef, { subtasks: updatedSubtasks });
+
+      setSelectedTask({ ...selectedTask, subtasks: updatedSubtasks });
+      toast.success("AI plan generated and saved!");
+      handleViewPlan(subtaskText, data.draft);
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to generate AI plan.");
+    } finally {
+      setLoadingIdx(null);
+    }
+  };
+
+  // ✅ View plan
+  const handleViewPlan = (subtaskText: string, aiPlan: string) => {
+    localStorage.setItem(
+      "ai_plan",
+      JSON.stringify({
+        title: subtaskText,
+        role: userRole,
+        content: aiPlan,
+      })
+    );
+    router.push("/plan");
+  };
+
+  if (!selectedTask) return null;
   const priorityColor = getPriorityColor(selectedTask.priority);
 
   return (
@@ -96,18 +174,11 @@ export default function TaskDetailModal({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-white">
-                <SelectItem className="text-black" value="To Do">
-                  To Do
-                </SelectItem>
-                <SelectItem className="text-black" value="Drafting">
-                  Drafting
-                </SelectItem>
-                <SelectItem className="text-black" value="In Progress">
-                  In Progress
-                </SelectItem>
-                <SelectItem className="text-black" value="Complete">
-                  Complete
-                </SelectItem>
+                {["To Do", "Drafting", "In Progress", "Complete"].map((s) => (
+                  <SelectItem key={s} value={s} className="text-black">
+                    {s}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -117,54 +188,62 @@ export default function TaskDetailModal({
             <Badge className={`${priorityColor} border-0 text-white`}>
               {selectedTask.priority}
             </Badge>
-            <span className="text-muted-foreground">
-              {selectedTask.groups?.name || "Unknown Group"}
-            </span>
-            {selectedTask.profiles && (
-              <span className="text-muted-foreground">Assigned: {selectedTask.profiles.name}</span>
+            {selectedTask.groups && (
+              <span className="text-muted-foreground">Group: {selectedTask.groups.name}</span>
             )}
+            <span className="font-medium text-purple-600">Role: {userRole}</span>
           </div>
 
-          {/* --- ✅ AI-Generated Subtasks with Checkboxes --- */}
-          {selectedTask.subtasks && selectedTask.subtasks.length > 0 && (
+          {/* --- ✅ AI Subtasks --- */}
+          {selectedTask.subtasks?.length > 0 && (
             <div className="space-y-3">
               <Label className="text-base font-semibold text-black">AI-Generated Subtasks</Label>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {selectedTask.subtasks.map((subtask: any, idx: number) => (
                   <div
                     key={idx}
-                    className={`flex items-center gap-3 rounded-lg border border-gray-200 p-3 ${
+                    className={`flex flex-col gap-2 rounded-lg border border-gray-200 p-3 ${
                       subtask.completed ? "bg-green-50" : "bg-gray-100"
                     }`}
                   >
-                    <Checkbox
-                      checked={subtask.completed}
-                      onCheckedChange={() => toggleSubtask(idx)}
-                      className="h-4 w-4"
-                    />
-                    <span
-                      className={`text-sm ${
-                        subtask.completed ? "text-gray-500 line-through" : "text-black"
-                      }`}
-                    >
-                      {subtask.step || subtask}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        checked={subtask.completed}
+                        onCheckedChange={() => toggleSubtask(idx)}
+                      />
+                      <span
+                        className={`text-sm ${
+                          subtask.completed ? "text-gray-500 line-through" : "text-black"
+                        }`}
+                      >
+                        {subtask.step || subtask}
+                      </span>
+                    </div>
+
+                    {subtask.aiPlan ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleViewPlan(subtask.step || subtask, subtask.aiPlan)}
+                        className="self-end border border-green-300 text-green-700 hover:bg-green-50"
+                      >
+                        <Eye className="mr-2 h-4 w-4 text-green-500" />
+                        View Plan
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={loadingIdx === idx}
+                        onClick={() => handleGeneratePlan(subtask.step || subtask, idx)}
+                        className="self-end border border-purple-300 text-purple-700 hover:bg-purple-50"
+                      >
+                        <Sparkles className="mr-2 h-4 w-4 text-purple-500" />
+                        {loadingIdx === idx ? "Generating..." : "AI"}
+                      </Button>
+                    )}
                   </div>
                 ))}
-              </div>
-            </div>
-          )}
-
-          {/* --- AI-Generated Starter Draft --- */}
-          {selectedTask.starterDraft && (
-            <div className="space-y-2">
-              <Label className="text-base font-semibold text-black">
-                AI-Generated Starter Draft
-              </Label>
-              <div className="rounded-lg bg-gray-100 p-4">
-                <pre className="font-mono text-sm whitespace-pre-wrap text-black">
-                  {selectedTask.starterDraft}
-                </pre>
               </div>
             </div>
           )}
