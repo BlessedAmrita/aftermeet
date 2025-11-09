@@ -1,4 +1,5 @@
-import React from "react";
+"use client";
+import React, { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Select,
@@ -9,9 +10,12 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Circle } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Task } from "@/lib/types";
 import { updateTaskStatus, getPriorityColor } from "@/services/TaskService";
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "@/firebase/firebase";
+import { toast } from "sonner";
 
 interface TaskDetailModalProps {
   selectedTask: Task | null;
@@ -24,19 +28,44 @@ export default function TaskDetailModal({
   setSelectedTask,
   onUpdate,
 }: TaskDetailModalProps) {
+  const [updatingSubtask, setUpdatingSubtask] = useState(false);
+
   const handleStatusChange = async (newStatus: string) => {
     if (!selectedTask) return;
-
     const success = await updateTaskStatus(selectedTask.id, newStatus);
-
     if (success) {
-      // Update local state optimistically
       setSelectedTask({
         ...selectedTask,
         status: newStatus as "To Do" | "Drafting" | "In Progress" | "Complete",
       });
+      onUpdate();
+    }
+  };
 
-      onUpdate(); // Trigger a full list reload
+  // ✅ Handle subtask completion toggle
+  const toggleSubtask = async (index: number) => {
+    if (!selectedTask || updatingSubtask) return;
+    setUpdatingSubtask(true);
+
+    try {
+      const updatedSubtasks = [...(selectedTask.subtasks || [])];
+      updatedSubtasks[index].completed = !updatedSubtasks[index].completed;
+
+      // Update Firestore
+      const taskRef = doc(db, "tasks", selectedTask.id);
+      await updateDoc(taskRef, { subtasks: updatedSubtasks });
+
+      // Update local UI
+      setSelectedTask({ ...selectedTask, subtasks: updatedSubtasks });
+      toast.success(
+        updatedSubtasks[index].completed ? "Subtask marked complete!" : "Subtask marked incomplete!"
+      );
+      onUpdate();
+    } catch (error) {
+      console.error("Error updating subtask:", error);
+      toast.error("Failed to update subtask.");
+    } finally {
+      setUpdatingSubtask(false);
     }
   };
 
@@ -54,6 +83,7 @@ export default function TaskDetailModal({
         </DialogHeader>
 
         <div className="space-y-6 py-4">
+          {/* --- Status Selector --- */}
           <div className="space-y-2">
             <Label htmlFor="status" className="text-black">
               Status
@@ -65,8 +95,6 @@ export default function TaskDetailModal({
               >
                 <SelectValue />
               </SelectTrigger>
-              {/* HERE IS THE FIX: Added 'bg-white' to the SelectContent
-               */}
               <SelectContent className="bg-white">
                 <SelectItem className="text-black" value="To Do">
                   To Do
@@ -84,7 +112,7 @@ export default function TaskDetailModal({
             </Select>
           </div>
 
-          {/* Metadata */}
+          {/* --- Metadata --- */}
           <div className="flex flex-wrap gap-4 text-sm">
             <Badge className={`${priorityColor} border-0 text-white`}>
               {selectedTask.priority}
@@ -97,22 +125,37 @@ export default function TaskDetailModal({
             )}
           </div>
 
-          {/* AI-Generated Subtasks */}
+          {/* --- ✅ AI-Generated Subtasks with Checkboxes --- */}
           {selectedTask.subtasks && selectedTask.subtasks.length > 0 && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <Label className="text-base font-semibold text-black">AI-Generated Subtasks</Label>
               <div className="space-y-2">
                 {selectedTask.subtasks.map((subtask: any, idx: number) => (
-                  <div key={idx} className="flex items-start gap-2 rounded-lg bg-gray-100 p-3">
-                    <Circle className="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-500" />
-                    <span className="text-sm text-black">{subtask.step || subtask}</span>
+                  <div
+                    key={idx}
+                    className={`flex items-center gap-3 rounded-lg border border-gray-200 p-3 ${
+                      subtask.completed ? "bg-green-50" : "bg-gray-100"
+                    }`}
+                  >
+                    <Checkbox
+                      checked={subtask.completed}
+                      onCheckedChange={() => toggleSubtask(idx)}
+                      className="h-4 w-4"
+                    />
+                    <span
+                      className={`text-sm ${
+                        subtask.completed ? "text-gray-500 line-through" : "text-black"
+                      }`}
+                    >
+                      {subtask.step || subtask}
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* AI-Generated Starter Draft */}
+          {/* --- AI-Generated Starter Draft --- */}
           {selectedTask.starterDraft && (
             <div className="space-y-2">
               <Label className="text-base font-semibold text-black">
