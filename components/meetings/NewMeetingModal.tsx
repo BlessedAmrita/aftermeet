@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   Dialog,
@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useAuth } from "@/firebase/AuthProvider";
 import { Group } from "@/lib/types";
+import { db } from "@/firebase/firebase";
+import { collection, getDocs, query, where, addDoc, writeBatch, doc } from "firebase/firestore";
 
 interface NewMeetingModalProps {
   isOpen: boolean;
@@ -22,13 +24,61 @@ interface NewMeetingModalProps {
   groups: Group[];
 }
 
+interface UserProfile {
+  uid: string;
+  name: string;
+  role: string;
+  email?: string;
+}
+
 export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingModalProps) {
   const router = useRouter();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [notes, setNotes] = useState("");
+  const [meetingTitle, setMeetingTitle] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState("");
-  
+  const [userProfiles, setUserProfiles] = useState<Record<string, UserProfile>>({});
+
+  // Fetch user profiles when group is selected
+  useEffect(() => {
+    const fetchUserProfiles = async () => {
+      if (!selectedGroupId) return;
+
+      const group = groups.find((g) => g.id === selectedGroupId);
+      if (!group || !group.memberUids.length) return;
+
+      try {
+        // Fetch user profiles for all group members
+        const userQueries = group.memberUids.map((uid) =>
+          getDocs(query(collection(db, "users"), where("uid", "==", uid)))
+        );
+
+        const userSnapshots = await Promise.all(userQueries);
+        const profiles: Record<string, UserProfile> = {};
+
+        userSnapshots.forEach((snapshot) => {
+          snapshot.docs.forEach((doc) => {
+            const data = doc.data();
+            profiles[data.uid] = {
+              uid: data.uid,
+              name: data.name || "Unknown",
+              role: data.role || "Member",
+              email: data.email,
+            };
+          });
+        });
+
+        setUserProfiles(profiles);
+      } catch (error) {
+        console.error("Error fetching user profiles:", error);
+        // Continue with empty profiles - will use fallbacks
+      }
+    };
+
+    fetchUserProfiles();
+  }, [selectedGroupId, groups]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!notes.trim()) {
@@ -39,6 +89,10 @@ export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingM
       toast.error("Please select a group");
       return;
     }
+    if (!user) {
+      toast.error("You must be logged in to process meetings");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -46,31 +100,78 @@ export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingM
       const group = groups.find((g) => g.id === selectedGroupId);
       if (!group) throw new Error("Group not found");
 
+      // Build participants array with real user data
+      const participants = group.memberUids.map((uid) => {
+        const profile = userProfiles[uid];
+        return {
+          name: profile?.name || "Unknown Member",
+          role: profile?.role || "Member",
+          uid: uid,
+        };
+      });
+
       const response = await fetch("/api/process-meeting", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          // Authorization: `Bearer ${await user?.getIdToken()}`,
         },
         body: JSON.stringify({
           notes,
           groupId: selectedGroupId,
-          participants: group.memberUids.map(uid => ({
-            name: "Member", // TODO: Get actual member names from profiles
-            role: "Member",
-            uid
-          })),
+          meetingTitle: meetingTitle || undefined,
+          participants,
         }),
       });
 
       if (!response.ok) {
-        throw new Error("Failed to process meeting notes");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to process meeting notes");
       }
 
-      const tasks = await response.json();
-      toast.success("Meeting notes processed successfully!");
+      const result = await response.json();
+
+      if (!result.success || !result.tasks) {
+        throw new Error("Invalid response from server");
+      }
+
+      // Create meeting document first
+      let meetingId = result.meetingId;
+      if (!meetingId) {
+        const meetingRef = await addDoc(collection(db, "meetings"), {
+          userId: user.uid,
+          groupId: selectedGroupId,
+          title: result.meetingTitle || "Untitled Meeting",
+          date: new Date(),
+          rawNotes: result.rawNotes || notes,
+          source: "Manual Input",
+          createdAt: new Date().toISOString(),
+        });
+        meetingId = meetingRef.id;
+      }
+
+      // Save tasks to Firestore using batch write
+      const batch = writeBatch(db);
+      const taskRefs = [];
+
+      for (const taskData of result.tasks) {
+        const taskRef = doc(collection(db, "tasks"));
+        taskRefs.push(taskRef);
+
+        batch.set(taskRef, {
+          ...taskData,
+          meetingId: meetingId,
+        });
+      }
+
+      await batch.commit();
+
+      toast.success(`Successfully created ${result.tasks.length} task(s)!`);
       router.push("/tasks"); // Redirect to tasks page to see results
       onClose();
+      // Reset form
+      setNotes("");
+      setMeetingTitle("");
+      setSelectedGroupId("");
     } catch (error: any) {
       console.error("Error processing meeting:", error);
       toast.error(error.message || "Failed to process meeting notes");
@@ -81,18 +182,29 @@ export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingM
 
   return (
     <Dialog open={isOpen} onOpenChange={() => !loading && onClose()}>
-      <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
+      <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto bg-white text-black border-gray-200">
         <DialogHeader>
-          <DialogTitle>Process Meeting Notes</DialogTitle>
+          <DialogTitle className="text-black">Process Meeting Notes</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="space-y-2">
-            <Label htmlFor="group">Select Group</Label>
+            <Label htmlFor="title" className="text-black">Meeting Title (Optional)</Label>
+            <Input
+              id="title"
+              value={meetingTitle}
+              onChange={(e) => setMeetingTitle(e.target.value)}
+              placeholder="e.g., Q1 Planning Session"
+              className="bg-white text-black border-gray-300"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="group" className="text-black">Select Group</Label>
             <select
               id="group"
               value={selectedGroupId}
               onChange={(e) => setSelectedGroupId(e.target.value)}
-              className="bg-background text-foreground w-full rounded-md border px-3 py-2"
+              className="bg-white text-black w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
               required
             >
               <option value="">Select a group...</option>
@@ -105,16 +217,16 @@ export default function NewMeetingModal({ isOpen, onClose, groups }: NewMeetingM
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="notes">Meeting Notes</Label>
+            <Label htmlFor="notes" className="text-black">Meeting Notes</Label>
             <Textarea
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Paste your meeting notes here..."
-              className="min-h-[200px]"
+              className="min-h-[200px] bg-white text-black border-gray-300"
               required
             />
-            <p className="text-muted-foreground text-sm">
+            <p className="text-gray-600 text-sm">
               Paste your raw meeting notes. Our AI will extract tasks, assign owners, and generate
               initial drafts.
             </p>

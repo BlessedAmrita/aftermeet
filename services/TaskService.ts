@@ -28,7 +28,7 @@ export async function fetchUserTasks(): Promise<Task[]> {
   try {
     // 1. Get user's groups (by checking where memberUids contains the user's UID)
     const groupQuery = query(
-      collection(db, "Groups"),
+      collection(db, "groups"),
       where("memberUids", "array-contains", user.uid)
     );
     const groupSnapshot = await getDocs(groupQuery);
@@ -39,7 +39,7 @@ export async function fetchUserTasks(): Promise<Task[]> {
     // 2. Load tasks for all found group IDs
     // FIXME: Firestore `where("groupId", "in", groupIds)` is limited to 10 group IDs.
     const tasksQuery = query(
-      collection(db, "Tasks"),
+      collection(db, "tasks"),
       where("groupId", "in", groupIds)
       // without complex indexing. We will sort in the UI.
     );
@@ -68,7 +68,7 @@ export async function fetchUserTasks(): Promise<Task[]> {
 // Updates the status of a specific task.
 export async function updateTaskStatus(taskId: string, newStatus: string): Promise<boolean> {
   try {
-    const taskRef = doc(db, "Tasks", taskId);
+    const taskRef = doc(db, "tasks", taskId);
     await updateDoc(taskRef, { status: newStatus });
     toast.success("Task status updated!");
     return true;

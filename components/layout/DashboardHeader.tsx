@@ -32,14 +32,14 @@
 //   const [userName, setUserName] = useState("Guest");
 //   const [userInitials, setUserInitials] = useState("G");
 
- 
+
 //   const pathname = usePathname();
 //   const isActive = (path: string) => pathname === path;
 
 //   const isAuthenticated = !!user;
 
 //   const handleLogout = useCallback(async () => {
-    
+
 //     try {
 //       await logout();
 //       Cookies.remove("authToken");
@@ -52,7 +52,7 @@
 //   }, [router]);
 
 //   useEffect(() => {
-   
+
 //     const loadUser = async () => {
 //       if (!user) return;
 
@@ -100,7 +100,7 @@
 //           </div>
 //         </div>
 
-       
+
 //         <nav className="hidden items-center gap-8 md:flex">
 //           {navItems.map((item) => {
 //             const Icon = item.icon;
@@ -115,16 +115,16 @@
 //                       : "text-muted-foreground"  // Default style
 //                   }`}
 //                 >
-                 
+
 //                   <span>{item.name}</span>
 //                 </Button>
 //               </Link>
 //             );
 //           })}
 //         </nav>
-       
 
-       
+
+
 //         {isAuthenticated && (
 //           <Button
 //             onClick={handleLogout}
@@ -197,7 +197,7 @@ export default function DashboardHeader({
       if (!user) return;
 
       try {
-        const docRef = doc(db, "Users", user.uid);
+        const docRef = doc(db, "users", user.uid);
         const docSnap = await getDoc(docRef);
 
         let name: string;
@@ -250,11 +250,10 @@ export default function DashboardHeader({
                   variant="ghost"
                   size="lg"
                   // MODIFIED: Added gradient for active and shadow for hover
-                  className={`flex items-center gap-2 transition-all duration-200 ${
-                    isActive(item.path)
+                  className={`flex items-center gap-2 transition-all duration-200 ${isActive(item.path)
                       ? "bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent font-bold"
                       : "text-muted-foreground hover:shadow-md hover:bg-gray-100"
-                  }`}
+                    }`}
                 >
                   <span>{item.name}</span>
                 </Button>

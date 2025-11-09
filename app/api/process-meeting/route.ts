@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-// import admin from '@/lib/firebaseAdmin'; // <-- 1. We don't need Firebase Admin
 
 // Type definitions (these are still useful)
 interface Participant {
@@ -67,35 +66,24 @@ JSON SCHEMA:
 
 export async function POST(request: Request) {
   try {
-    // --- 2. We skip the entire Authentication block ---
-    /*
-    const authorization = request.headers.get('Authorization');
-    if (!authorization) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    const token = authorization.split('Bearer ')[1];
-    const decodedToken = await admin.auth().verifyIdToken(token);
-    const { uid } = decodedToken;
-    ...
-    */
-
-    // 3. Parse the Request Body (same as before)
+    // 1. Parse the Request Body
     const body: {
       notes: string;
       groupId: string;
-      meetingId: string;
+      meetingId?: string;
+      meetingTitle?: string;
       participants: Participant[];
     } = await request.json();
 
-    const { notes, groupId, meetingId, participants } = body;
-    if (!notes || !participants) {
+    const { notes, groupId, meetingId, meetingTitle, participants } = body;
+    if (!notes || !participants || !groupId) {
       return NextResponse.json(
-        { error: 'Missing notes or participants' },
+        { error: 'Missing required fields: notes, groupId, or participants' },
         { status: 400 }
       );
     }
 
-    // 4. Build the Prompt and Call Gemini (same as before)
+    // 3. Build the Prompt and Call Gemini
     const prompt = createMasterPrompt(notes, participants);
     const result = await model.generateContent({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -118,21 +106,50 @@ export async function POST(request: Request) {
       );
     }
 
-    // --- 5. We skip the entire Firestore Batch Write block ---
-    /*
-    const db = admin.firestore();
-    const batch = db.batch();
-    ...
-    await batch.commit();
-    */
+    // 4. Transform AI tasks to match Task interface format
+    const transformedTasks = aiTasks.map((aiTask) => {
+      // Find the owner's UID from participants
+      const owner = participants.find(
+        (p) => p.name === aiTask.ownerName || p.role === aiTask.ownerRole
+      );
+      const ownerId = owner?.uid || participants[0]?.uid || ''; // Fallback to first participant
 
-    // 6. Send the AI's JSON *directly back to the tester (you!)*
-    return NextResponse.json(aiTasks, { status: 200 });
-    
-  } catch (error) {
-    console.error('Error in /api/test-process-meeting:', error);
+      // Transform subtasks from AI format to Task interface format
+      const transformedSubtasks = aiTask.subtasks.map((subtask) => ({
+        step: subtask.description,
+        completed: subtask.isComplete || false,
+      }));
+
+      return {
+        meetingId: meetingId || '', // Will be set by client
+        groupId,
+        originalTask: aiTask.description,
+        ownerId,
+        priority: aiTask.priority,
+        status: 'To Do' as const,
+        subtasks: transformedSubtasks,
+        starterDraft: '', // Will be generated later via draft-generation API
+        createdAt: new Date().toISOString(),
+      };
+    });
+
+    // 5. Return transformed tasks (client will save them)
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      {
+        success: true,
+        meetingId: meetingId || null,
+        meetingTitle: meetingTitle || 'Untitled Meeting',
+        tasks: transformedTasks,
+        rawNotes: notes,
+        message: `Successfully processed ${transformedTasks.length} task(s)`
+      },
+      { status: 200 }
+    );
+
+  } catch (error: any) {
+    console.error('Error in /api/process-meeting:', error);
+    return NextResponse.json(
+      { error: error.message || 'Internal Server Error' },
       { status: 500 }
     );
   }

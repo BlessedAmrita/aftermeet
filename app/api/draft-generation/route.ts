@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-// import admin from '@/lib/firebaseAdmin'; // <-- 1. We don't need Firebase Admin
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GEMINI_API_KEY!);
 const model = genAI.getGenerativeModel({
@@ -13,7 +12,7 @@ const createSpecialistPrompt = (taskDescription: string, role: string) => {
 
   // We dynamically change the AI's persona and instructions
   switch (role.toLowerCase()) {
-    
+
     case 'engineer':
       personaPrompt = `
 You are an expert Staff Engineer and a helpful mentor.
@@ -73,14 +72,7 @@ YOUR DRAFT:`;
 
 export async function POST(request: Request) {
   try {
-    // --- 2. We skip the Authentication block ---
-    /*
-    const authorization = request.headers.get('Authorization');
-    ...
-    await admin.auth().verifyIdToken(token);
-    */
-
-    // 3. Parse the Request Body (same as before)
+    // 1. Parse the Request Body
     const body: { taskDescription: string; role: string } =
       await request.json();
 
@@ -92,17 +84,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // 4. Build the Prompt and Call Gemini (same as before)
+    // 2. Build the Prompt and Call Gemini
     const prompt = createSpecialistPrompt(taskDescription, role);
     const result = await model.generateContent(prompt);
     const draft = result.response.text();
 
-    // 5. Send Back the Draft (same as before)
+    // 3. Send Back the Draft (client will update the task if needed)
     return NextResponse.json({ draft: draft }, { status: 200 });
-  } catch (error) {
-    console.error('Error in /api/test-generate-draft:', error);
+  } catch (error: any) {
+    console.error('Error in /api/draft-generation:', error);
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { error: error.message || 'Internal Server Error' },
       { status: 500 }
     );
   }
