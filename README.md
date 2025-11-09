@@ -133,6 +133,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
 <table>
   <tbody>
     <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/onemore-adi"><img src="https://avatars.githubusercontent.com/u/169652701?v=4?s=100" width="100px;" alt="onemore-adi"/><br /><sub><b>onemore-adi</b></sub></a><br /><a href="#content-onemore-adi" title="Content">🖋</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/prajjwal-acharya"><img src="https://avatars.githubusercontent.com/u/161675415?v=4?s=100" width="100px;" alt="prajjwal-acharya"/><br /><sub><b>prajjwal-acharya</b></sub></a><br /><a href="https://github.com/BlessedAmrita/aftermeet/commits?author=prajjwal-acharya" title="Documentation">📖</a></td>
     </tr>
   </tbody>
