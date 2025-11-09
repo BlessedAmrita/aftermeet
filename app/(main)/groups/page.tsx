@@ -60,14 +60,18 @@ export default function GroupsPage() {
       return;
     }
 
-    const joinedGroup = await joinGroupByCode(joinCode);
-    if (joinedGroup) {
-      setShowJoinModal(false);
-      setJoinCode("");
-      setGroups((prev) => {
-        if (prev.some((g) => g.id === joinedGroup.id)) return prev;
-        return [...prev, joinedGroup];
-      });
+    try {
+      const joinedGroup = await joinGroupByCode(joinCode);
+      if (joinedGroup) {
+        setShowJoinModal(false);
+        setJoinCode("");
+        // Refresh the groups list to ensure it's up to date
+        const fetchedGroups = await fetchUserGroups();
+        setGroups(fetchedGroups);
+      }
+    } catch (error) {
+      console.error("Error joining group:", error);
+      // Error is already handled in joinGroupByCode with toast
     }
   };
 
@@ -94,11 +98,11 @@ export default function GroupsPage() {
             </DialogTrigger>
             <DialogContent className="max-w-l max-h-[80vh] overflow-y-auto bg-white text-black">
               <DialogHeader>
-               <DialogTitle className="text-2xl">
-                                 <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
-                                   Join a Group
-                                 </span>
-                               </DialogTitle>
+                <DialogTitle className="text-2xl">
+                  <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+                    Join a Group
+                  </span>
+                </DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div>
@@ -131,10 +135,10 @@ export default function GroupsPage() {
             <DialogContent className="max-w-l max-h-[80vh] overflow-y-auto bg-white text-black">
               <DialogHeader>
                 <DialogTitle className="text-2xl">
-                                 <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
-                                  Create New Group
-                                 </span>
-                               </DialogTitle>
+                  <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+                    Create New Group
+                  </span>
+                </DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div>
@@ -147,7 +151,7 @@ export default function GroupsPage() {
                     className="mt-1"
                   />
                 </div>
-              
+
                 <Button
                   onClick={handleCreateGroup}
                   className="w-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
@@ -162,9 +166,9 @@ export default function GroupsPage() {
 
       {/* group list rendering */}
       {groups.length === 0 ? (
-        
+
         <Card className="bg-white/60 backdrop-blur-md shadow-lg border-0">
-          
+
           <CardContent className="bg-transparent py-16 text-center">
             <Users className="text-muted-foreground mx-auto mb-4 h-16 w-16 opacity-50" />
             <h3 className="mb-2 text-xl font-bold">No groups yet</h3>
@@ -175,7 +179,7 @@ export default function GroupsPage() {
               <Button onClick={() => setShowJoinModal(true)} variant="outline">
                 Join Group
               </Button>
-            
+
               <Button
                 onClick={() => setShowCreateModal(true)}
                 className="rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"

@@ -1,13 +1,5 @@
-import { NextResponse } from "next/server";
-import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
-
-const apiKey = process.env.GOOGLE_GEMINI_API_KEY;
-
-if (!apiKey) {
-  throw new Error("GOOGLE_GEMINI_API_KEY is missing from environment variables.");
-}
-
-const genAI = new GoogleGenerativeAI(apiKey);
+import { NextResponse } from 'next/server';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const model = genAI.getGenerativeModel({
   model: "gemini-2.5-flash",
@@ -17,7 +9,8 @@ const createSpecialistPrompt = (taskDescription: string, role: string) => {
   let personaPrompt: string;
 
   switch (role.toLowerCase()) {
-    case "developer":
+
+    case 'engineer':
       personaPrompt = `
 You are an expert Staff Software Developer and a helpful mentor.
 Your goal is to provide a high-quality "first draft" of code or a technical plan to help a junior developer get started on their task.
@@ -73,45 +66,26 @@ YOUR DRAFT:`;
 
 export async function POST(request: Request) {
   try {
-    const body: { taskDescription: string; role: string } = await request.json();
+    // 1. Parse the Request Body
+    const body: { taskDescription: string; role: string } =
+      await request.json();
+
     const { taskDescription, role } = body;
 
     if (!taskDescription || !role) {
       return NextResponse.json({ error: "Missing taskDescription or role" }, { status: 400 });
     }
 
+    // 2. Build the Prompt and Call Gemini
     const prompt = createSpecialistPrompt(taskDescription, role);
 
-    const result = await model.generateContent({
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: prompt }],
-        },
-      ],
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: SchemaType.OBJECT,
-          properties: {
-            steps: {
-              type: SchemaType.ARRAY,
-              description: "A list of actionable steps for the task.",
-              items: {
-                type: SchemaType.STRING,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    const rawJsonString = result.response.text();
-    const parsedDraft = JSON.parse(rawJsonString);
-
-    return NextResponse.json({ draft: parsedDraft }, { status: 200 });
-  } catch (error) {
-    console.error("Error in /api/draft-generation:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    // 3. Send Back the Draft (client will update the task if needed)
+    return NextResponse.json({ draft: draft }, { status: 200 });
+  } catch (error: any) {
+    console.error('Error in /api/draft-generation:', error);
+    return NextResponse.json(
+      { error: error.message || 'Internal Server Error' },
+      { status: 500 }
+    );
   }
 }

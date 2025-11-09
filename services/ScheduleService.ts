@@ -20,7 +20,7 @@ export async function fetchActiveTasks(): Promise<ScheduleTask[]> {
   try {
     // 1. Get user's group IDs
     const groupQuery = query(
-      collection(db, "Groups"),
+      collection(db, "groups"),
       where("memberUids", "array-contains", user.uid)
     );
     const groupSnapshot = await getDocs(groupQuery);
@@ -30,7 +30,7 @@ export async function fetchActiveTasks(): Promise<ScheduleTask[]> {
 
     // 2. Load non-completed tasks for all found group IDs
     const tasksQuery = query(
-      collection(db, "Tasks"),
+      collection(db, "tasks"),
       where("groupId", "in", groupIds),
       where("status", "!=", "Complete")
     );

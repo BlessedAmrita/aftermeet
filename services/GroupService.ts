@@ -27,7 +27,7 @@ export async function fetchUserGroups(): Promise<Group[]> {
   try {
     // Query groups where the user's UID is in the memberUids array
     const groupsQuery = query(
-      collection(db, "Groups"),
+      collection(db, "groups"),
       where("memberUids", "array-contains", user.uid)
     );
 
@@ -62,7 +62,7 @@ export async function createNewGroup(name: string): Promise<Group | null> {
     };
 
     // 1. Create the Group document in Firestore (auto-generates the ID)
-    const groupRef = await addDoc(collection(db, "Groups"), newGroupData);
+    const groupRef = await addDoc(collection(db, "groups"), newGroupData);
 
     toast.success(`Group "${name}" created successfully!`);
 
@@ -88,7 +88,7 @@ export async function joinGroupByCode(code: string): Promise<Group | null> {
 
   try {
     // 1. Find the Group document by inviteCode
-    const groupQuery = query(collection(db, "Groups"), where("inviteCode", "==", code.trim()));
+    const groupQuery = query(collection(db, "groups"), where("inviteCode", "==", code.trim()));
 
     const snapshot = await getDocs(groupQuery);
 
@@ -113,9 +113,21 @@ export async function joinGroupByCode(code: string): Promise<Group | null> {
 
     toast.success(`Joined group "${group.name}" successfully!`);
     return group;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error joining group:", error);
-    toast.error("Failed to join group. Check console.");
+    // Log more details about the error
+    if (error.code) {
+      console.error("Firestore error code:", error.code);
+      console.error("Firestore error message:", error.message);
+    }
+    // Provide more specific error messages
+    if (error.code === 'permission-denied') {
+      toast.error("Permission denied. Check Firestore rules.");
+    } else if (error.code === 'not-found') {
+      toast.error("Group not found.");
+    } else {
+      toast.error(`Failed to join group: ${error.message || 'Unknown error'}`);
+    }
     return null;
   }
 }

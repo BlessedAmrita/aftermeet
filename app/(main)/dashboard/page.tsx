@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -10,37 +10,32 @@ import {
 import { Button } from "@/components/ui/button";
 import { Plus, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { fetchUserGroups } from "@/services/GroupService";
+import { Group } from "@/lib/types";
+import NewMeetingModal from "@/components/meetings/NewMeetingModal";
 
 export default function DashboardPage() {
   const router = useRouter();
-
   const [showMeetingModal, setShowMeetingModal] = useState(false);
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [loadingGroups, setLoadingGroups] = useState(true);
+
+  useEffect(() => {
+    const loadGroups = async () => {
+      const fetchedGroups = await fetchUserGroups();
+      setGroups(fetchedGroups);
+      setLoadingGroups(false);
+    };
+    loadGroups();
+  }, []);
 
   return (
     <div className="space-y-8">
       <h1 className="text-4xl font-bold font-inter">
-  <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
-    Dashboard Overview
-  </span>
-</h1>
+        <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+          Dashboard Overview
+        </span>
+      </h1>
 
 
       <Card className="p-6 shadow-lg bg-white/60 backdrop-blur-md border-0">
@@ -52,66 +47,22 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <Dialog open={showMeetingModal} onOpenChange={setShowMeetingModal}>
-            <DialogTrigger asChild>
-              <Button
-                className="rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Process New Notes
-              </Button>
-            </DialogTrigger>
-
-           
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-white text-black">
-              <DialogHeader>
-                <DialogTitle className="text-2xl">
-                  <span className="bg-gradient-to-r font-bold from-purple-500 via-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
-                    New Meeting Notes
-                  </span>
-                </DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div>
-                  <Label htmlFor="title">Meeting Title</Label>
-                  <Input
-                    id="title"
-                    placeholder="e.g., Q1 Planning Session"
-                    className="mt-1 bg-white text-black border"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="group">Select Group</Label>
-                  <Select>
-                    <SelectTrigger className="mt-1 bg-white text-black border">
-                      <SelectValue placeholder="Choose a group" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white text-black">
-                     {/* placeholders as of now */}
-                      <SelectItem value="group1">Group 1</SelectItem>
-                      <SelectItem value="group2">Group 2</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="notes">Meeting Notes</Label>
-                  <Textarea
-                    id="notes"
-                    placeholder="Paste your meeting notes here... The AI will extract tasks, assign owners, and create drafts."
-                    className="mt-1 min-h-[200px] bg-white text-black border"
-                  />
-                </div>
-                <Button
-                  onClick={() => setShowMeetingModal(false)} 
-                  className="w-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
-                >
-                  Process Meeting
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <Button
+            onClick={() => setShowMeetingModal(true)}
+            className="rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-fuchsia-500 text-white transition-all hover:opacity-90"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Process New Notes
+          </Button>
         </CardContent>
       </Card>
+
+      {/* Meeting Modal */}
+      <NewMeetingModal
+        isOpen={showMeetingModal}
+        onClose={() => setShowMeetingModal(false)}
+        groups={groups}
+      />
 
       <div className="space-y-6">
         <Card className="p-4 bg-white/60 backdrop-blur-md shadow-lg border-0">
