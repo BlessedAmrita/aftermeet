@@ -134,6 +134,9 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
   <tbody>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Tanya-Vardhan"><img src="https://avatars.githubusercontent.com/u/148012917?v=4?s=100" width="100px;" alt="Tanya"/><br /><sub><b>Tanya</b></sub></a><br /><a href="https://github.com/BlessedAmrita/aftermeet/commits?author=Tanya-Vardhan" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Rayuga221b"><img src="https://avatars.githubusercontent.com/u/144985206?v=4?s=100" width="100px;" alt="Rayuga221b"/><br /><sub><b>Rayuga221b</b></sub></a><br /><a href="https://github.com/BlessedAmrita/aftermeet/commits?author=Rayuga221b" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/onemore-adi"><img src="https://avatars.githubusercontent.com/u/169652701?v=4?s=100" width="100px;" alt="onemore-adi"/><br /><sub><b>onemore-adi</b></sub></a><br /><a href="#content-onemore-adi" title="Content">🖋</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/prajjwal-acharya"><img src="https://avatars.githubusercontent.com/u/161675415?v=4?s=100" width="100px;" alt="prajjwal-acharya"/><br /><sub><b>prajjwal-acharya</b></sub></a><br /><a href="https://github.com/BlessedAmrita/aftermeet/commits?author=prajjwal-acharya" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
